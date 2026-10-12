@@ -44,7 +44,7 @@ export class ThemeManager {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
 
-    if (animate) {
+    if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.fromTo(
         document.documentElement,
         { "--theme-wash": theme === "dark" ? 1 : 0 },
@@ -72,4 +72,3 @@ export class ThemeManager {
     });
   }
 }
-

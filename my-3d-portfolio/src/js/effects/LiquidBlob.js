@@ -55,12 +55,28 @@ export class LiquidBlob {
     this.punchTimeline = null;
     this.reveal = { value: 0 };
     this.layout = { x: 0, y: 0, z: 4, scale: 0.7 };
+    this.hovered = false;
+    this.hoverZoom = 0;
+    this.ctaReveal = 0;
+    this.ctaBlur = 0;
+    this.burst = { scale: 1 };
+    this.bursting = false;
+    this.burstCount = 0;
+  }
+
+  get interactive() {
+    const isFocused = this.focus < 0.38 || this.ctaReveal > 0.5;
+    return isFocused && !this.bursting && this.group.visible && this.reveal.value > 0.6;
   }
 
   configure(config, id) {
     this.destination = id;
     this.config = config;
     this.scroll = 0;
+    this.ctaReveal = 0;
+    this.ctaBlur = 0;
+    this.hovered = false;
+    this.focus = (id === "home" || id === "contact") ? 0 : 1;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!this.configured) this.mesh.rotation.set(...config.rotation);
     this.configured = true;
@@ -94,6 +110,7 @@ export class LiquidBlob {
   }
 
   hide(immediate = false) {
+    this.hovered = false;
     this.stickerField.hide();
     this.preview(null);
     gsap.to(this.reveal, {
@@ -123,7 +140,9 @@ export class LiquidBlob {
         0.16;
     const breath = this.reduced
       ? 0
-      : Math.sin(x * 3 + y * 2 + this.time * 1.2) * 0.005;
+      : (Math.sin(x * 3.5 + y * 2.5 + this.time * 2.4) * 0.014 +
+         Math.cos(y * 3.0 + z * 2.8 + this.time * 1.8) * 0.011) *
+        (1.0 + (this.focus || 0) * 0.35);
     const radius = 1 + dent + ripple + breath + offset;
     return target.set(
       x * radius * (1 + this.spring * 0.45),
@@ -244,7 +263,7 @@ export class LiquidBlob {
   }
 
   hitTest(clientX, clientY, camera, rect) {
-    if (!this.group.visible || this.reveal.value < 0.2) return null;
+    if (!this.interactive) return null;
     this.pointer.set(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       (-(clientY - rect.top) / rect.height) * 2 + 1,
@@ -285,7 +304,7 @@ export class LiquidBlob {
   }
 
   async addSticker(id, hit) {
-    if (!hit || !this.config) return false;
+    if (!hit || !this.config || !this.interactive) return false;
     let stickerId = id;
     if (!stickerId || !stickerLibrary[stickerId]) {
       stickerId = this.currentSticker();
@@ -294,6 +313,7 @@ export class LiquidBlob {
 
     // Ensure artwork is loaded
     await this.surfaceStickers.load(stickerId).catch(() => {});
+    if (this.destroyed || !this.interactive) return false;
 
     const { center, tangent } = this.surfaceFrame(hit);
     let target = this.stickerField?.target;
@@ -331,7 +351,44 @@ export class LiquidBlob {
       record: attached,
     });
     this.preview(hit);
+    // A full surface starts a new play cycle; the complete SVG library stays available.
+    if (this.stickers.length >= 24) this.burstAndRecover();
     return true;
+  }
+
+  burstAndRecover() {
+    if (this.bursting) return;
+    this.bursting = true;
+    this.hovered = false;
+    this.burstCount++;
+    this.punchTimeline?.kill();
+    this.punchScale.set(1, 1, 1);
+    const reset = () => {
+      this.surfaceStickers.count = 0;
+      this.surfaceStickers.mesh.geometry.instanceCount = 0;
+      this.stickers.length = 0;
+      this.stickerField.reset();
+      this.spring = this.velocity = 0;
+    };
+    if (this.reduced) {
+      reset();
+      this.bursting = false;
+      return;
+    }
+    soundFX.recoveryChime();
+    this.burstTimeline = gsap.timeline({ onComplete: () => {
+      this.bursting = false;
+      window.dispatchEvent(new CustomEvent("orbRecovered"));
+    }});
+    this.burstTimeline.to(this.burst, { scale: 1.18, duration: 0.22, ease: "power2.in" })
+      .call(() => {
+        this.clickStarBurst.trigger({ position: this.group.position.clone(),
+          normal: new THREE.Vector3(0, 0, 1).applyQuaternion(this.group.quaternion),
+          colors: this.config.clickBurstColors, intensity: 2, lowPower: this.lowPower });
+      })
+      .to(this.burst, { scale: 0.001, duration: 0.18, ease: "power3.in" })
+      .call(reset)
+      .to(this.burst, { scale: 1, duration: 1.1, delay: 0.18, ease: "elastic.out(1, 0.45)" });
   }
 
   update(delta, camera, profile, postProcessing) {
@@ -352,13 +409,22 @@ export class LiquidBlob {
     }
     if (this.reduced) this.spring = this.velocity = 0;
     const ease = this.reduced ? 1 : 1 - Math.exp(-delta * 7);
-    this.focus += (this.scroll - this.focus) * ease;
+    const isHeroDestination = this.destination === "home" || this.destination === "contact";
+    let focusTarget = 1;
+    if (isHeroDestination) {
+      focusTarget = this.scroll;
+    } else {
+      const ctaFocus = THREE.MathUtils.lerp(0.08, 1.0, this.ctaBlur || 0);
+      focusTarget = THREE.MathUtils.lerp(1.0, ctaFocus, this.ctaReveal);
+    }
+    this.focus += (focusTarget - this.focus) * ease;
+    this.hoverZoom += ((this.hovered && this.interactive ? 1 : 0) - this.hoverZoom) * ease;
     const mobile = profile.width <= 700;
     const layout = mobile ? this.config.mobile : this.config;
     const p = this.focus;
     const targets = {
-      x: THREE.MathUtils.lerp(layout.position.x, layout.background.x, p),
-      y: THREE.MathUtils.lerp(layout.position.y, layout.background.y, p),
+      x: 0,
+      y: THREE.MathUtils.lerp(layout.position.y, 0, p),
       z: layout.position.z + p * this.config.scroll.depth,
       scale:
         layout.scale * THREE.MathUtils.lerp(1, this.config.scroll.scale, p),
@@ -374,11 +440,21 @@ export class LiquidBlob {
       Math.min(
         halfHeight * this.layout.scale,
         widthCap * THREE.MathUtils.lerp(1, this.config.scroll.scale, p),
-      ) * Math.max(0.0001, this.reveal.value),
+      ) * Math.max(0.0001, this.reveal.value) * this.burst.scale *
+        (1 + this.hoverZoom * 0.09),
     );
+
+    const floatY = (Math.sin(this.time * 2.1) * 0.026 + Math.cos(this.time * 3.4) * 0.015) * halfHeight;
+    const floatX = (Math.cos(this.time * 1.6) * 0.02) * halfHeight * camera.aspect;
+    const scrollWobble = (Math.sin(this.time * 6.2) * 0.025 * p) * halfHeight;
+
     camera.updateMatrixWorld();
     this.group.position
-      .set(x * halfHeight * camera.aspect, y * halfHeight, -distance)
+      .set(
+        (x * halfHeight * camera.aspect) + (this.reduced ? 0 : floatX),
+        (y * halfHeight) + (this.reduced ? 0 : floatY + scrollWobble),
+        -distance,
+      )
       .applyMatrix4(camera.matrixWorld);
     this.group.quaternion.copy(camera.quaternion);
     this.group.scale.set(
@@ -389,6 +465,12 @@ export class LiquidBlob {
     this.mesh.rotation.y += this.reduced
       ? 0
       : delta * this.config.rotationSpeed;
+    if (!this.reduced) {
+      const tiltX = Math.sin(this.time * 1.8) * 0.038 + Math.cos(this.time * 3.2) * 0.018 + Math.sin(this.time * 5.0) * 0.028 * p;
+      const tiltZ = Math.cos(this.time * 1.9) * 0.032 + Math.sin(this.time * 2.9) * 0.016 + Math.cos(this.time * 4.6) * 0.024 * p;
+      this.mesh.rotation.x = tiltX;
+      this.mesh.rotation.z = tiltZ;
+    }
     const position = this.geometry.attributes.position;
     for (let i = 0; i < position.count; i++) {
       this.deform(
@@ -422,6 +504,7 @@ export class LiquidBlob {
     this.destroyed = true;
     this.hide(true);
     this.punchTimeline?.kill();
+    this.burstTimeline?.kill();
     gsap.killTweensOf(this.reveal);
     this.clickStarBurst.destroy();
     this.stickerField.destroy();

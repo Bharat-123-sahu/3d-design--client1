@@ -179,9 +179,9 @@ for (const [
     },
     scroll: {
       depth: 1.6,
-      scale: 0.55,
-      blur: 5.5,
-      mobileBlur: 2.8,
+      scale: 1.25,
+      blur: 11.5,
+      mobileBlur: 7.2,
       distance: 0.9,
     },
   };

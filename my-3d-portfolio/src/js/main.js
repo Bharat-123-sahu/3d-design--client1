@@ -269,7 +269,10 @@ function bootstrap() {
   setOverlayScroller(lenis);
   const sceneController = new SceneController();
   const threeScene = initThreeLayer(sceneController);
-  if (typeof window !== "undefined") window.__THREE_SCENE__ = threeScene;
+  if (typeof window !== "undefined") {
+    window.__THREE_SCENE__ = threeScene;
+    window.__SCENE_CONTROLLER__ = sceneController;
+  }
   new ThemeManager({ sceneController });
 
   const transitionManager = new TransitionManager({ lenis, sceneController });
@@ -289,6 +292,7 @@ function bootstrap() {
       trackDisposer(() => context.revert());
     },
   });
+  if (typeof window !== "undefined") window.__ROUTER__ = router;
 
   bindSectionNavigation(transitionManager);
 

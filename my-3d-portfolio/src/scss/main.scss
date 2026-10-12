@@ -1353,7 +1353,44 @@ textarea.form-control {
 .testimonial-card__company { display: block; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; }
 
 /* ── CTA Section ────────────────────────── */
-.cta-section { padding: clamp(80px, 14vw, 200px) 0; text-align: center; }
+.cta-section {
+  position: relative;
+  min-height: clamp(750px, 140vh, 1200px);
+  padding: clamp(60px, 8vh, 120px) 0 clamp(80px, 12vh, 160px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.cta-section [data-animate] { opacity: 1; transform: none; }
+.cta-section > .container {
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--page-bg);
+  background: color-mix(in srgb, var(--page-bg) 78%, transparent);
+  will-change: transform, opacity;
+}
+
+// A soft daylight sheen belongs to the page surfaces, leaving WebGL ink intact.
+:root[data-theme="light"] .destination-introduction,
+:root[data-theme="light"] .cta-section {
+  background-image: radial-gradient(ellipse at 15% 20%, #c7dcff38, transparent 65%),
+    radial-gradient(ellipse at 85% 80%, #ffe6cb38, transparent 65%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stat-card, .service-row, .testimonial-card {
+    transition: box-shadow .3s ease, border-color .3s ease;
+  }
+  :root[data-theme="light"] .stat-card:hover,
+  :root[data-theme="light"] .service-row:hover,
+  :root[data-theme="light"] .testimonial-card:hover {
+    box-shadow: 0 14px 36px #6087b91a;
+    border-color: #789bcc66;
+  }
+}
 .cta-section__title { font-size: clamp(3.5rem, 12vw, 10rem); font-weight: 950; line-height: 0.88; letter-spacing: -0.03em; text-transform: uppercase; margin: 0 0 28px; }
 .cta-section__sub { color: var(--muted); font-size: 1rem; margin: 0 0 40px; }
 .cta-section__actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
@@ -1624,6 +1661,13 @@ body,
 
 :root[data-theme="light"] .navbar::before {
   background: linear-gradient(to bottom, rgba(247, 251, 255, 0.88), transparent);
+}
+
+:root[data-theme="light"] .navbar__link {
+  color: var(--muted);
+}
+:root[data-theme="light"] .navbar__link:hover {
+  color: var(--ink);
 }
 
 :root[data-theme="light"] .navbar__inner,

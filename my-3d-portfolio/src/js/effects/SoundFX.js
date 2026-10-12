@@ -40,6 +40,29 @@ class SoundEffectsManager {
     return this.muted;
   }
 
+  recoveryChime() {
+    if (this.muted) return;
+    this._init();
+    if (!this.ctx) return;
+    this.ctx.resume().catch(() => {});
+    const now = this.ctx.currentTime;
+    [261.63, 329.63, 392, 523.25].forEach((frequency, index) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const start = now + index * 0.13;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.065, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.65);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(start);
+      osc.stop(start + 0.7);
+    });
+  }
+
   /**
    * Juicy squash-and-stretch cartoon boing / bubble pop for the 3D Jelly Ball.
    */
@@ -62,7 +85,7 @@ class SoundEffectsManager {
     osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + 0.28);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
 
     osc.connect(gain);
@@ -90,7 +113,8 @@ class SoundEffectsManager {
     osc.frequency.exponentialRampToValueAtTime(880, now + 0.04);
     osc.frequency.exponentialRampToValueAtTime(320, now + 0.12);
 
-    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
     osc.connect(gain);

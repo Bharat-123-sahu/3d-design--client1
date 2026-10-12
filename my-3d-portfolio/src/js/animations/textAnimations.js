@@ -55,6 +55,8 @@ export function initTextAnimations() {
   const titles = document.querySelectorAll(".animate-title");
 
   titles.forEach((title) => {
+    // CTA content shares its reveal with the orb; avoid competing hidden states.
+    if (title.closest(".cta-section")) return;
     if (title.dataset.textRevealManaged === "true") return;
     title.dataset.textRevealManaged = "true";
 

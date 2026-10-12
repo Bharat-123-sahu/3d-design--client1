@@ -246,7 +246,7 @@ export class ElectricThunderEffect {
 
     this.sparkField = this.createSparks();
     this.impactGlow = this.createImpactGlow();
-    this.light = new THREE.PointLight("#00d4ff", 0, 16, 1.4);
+    this.light = new THREE.PointLight("#00d4ff", 0, 8, 2.0);
     this.light.position.set(0, 0.1, 2.2);
     this.scene.add(this.light);
 
@@ -480,6 +480,10 @@ export class ElectricThunderEffect {
       onComplete: () => {
         this.setState(INTRO_STATES.COMPLETE);
         this.group.visible = false;
+        if (this.light) {
+          this.light.intensity = 0;
+          this.light.visible = false;
+        }
       },
     });
 
@@ -511,6 +515,13 @@ export class ElectricThunderEffect {
   }
 
   update(delta, elapsed) {
+    if (this.state === INTRO_STATES.COMPLETE) {
+      if (this.light && (this.light.intensity > 0 || this.light.visible)) {
+        this.light.intensity = 0;
+        this.light.visible = false;
+      }
+      return;
+    }
     this.time += delta;
     const rebuildRate = this.reduceMotion ? 0.16 : 0.065;
 
@@ -563,22 +574,19 @@ export class ElectricThunderEffect {
 
     if (this.state === INTRO_STATES.READY) {
       this.impactGlow.material.uniforms.uOpacity.value =
-        0.45 + Math.sin(elapsed * 9.0) * 0.2;
-      this.impactGlow.scale.setScalar(1.2 + Math.sin(elapsed * 12.0) * 0.25);
+        0.35 + Math.sin(elapsed * 9.0) * 0.15;
+      this.impactGlow.scale.setScalar(1.1 + Math.sin(elapsed * 12.0) * 0.15);
       this.sparkField.material.uniforms.uOpacity.value =
-        0.32 + Math.sin(elapsed * 10.0) * 0.12;
+        0.22 + Math.sin(elapsed * 10.0) * 0.08;
       this.light.intensity =
-        6.0 +
-        Math.sin(elapsed * 16.0) * 2.5 +
-        (Math.random() < 0.15 ? 4.0 : 0.0);
+        0.85 + Math.sin(elapsed * 12.0) * 0.35;
     } else {
       this.impactGlow.material.uniforms.uOpacity.value =
         this.burst.value * (this.theme === "light" ? 0.28 : 0.48) +
         this.charge.value * 0.04;
       this.impactGlow.scale.setScalar(0.9 + this.burst.value * 1.1);
       this.light.intensity =
-        this.charge.value * (this.theme === "light" ? 5.5 : 9) +
-        this.burst.value * (this.theme === "light" ? 10 : 16);
+        this.charge.value * 1.0 + this.burst.value * 1.6;
     }
   }
 

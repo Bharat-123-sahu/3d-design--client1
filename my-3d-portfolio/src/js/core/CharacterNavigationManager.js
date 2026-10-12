@@ -239,10 +239,26 @@ export class CharacterNavigationManager {
     const isMobile = this.profile.width <= 768 || this.camera.aspect < 1.0;
     let fit;
     if (isMobile) {
-      fit = 1.15;
+      // Fit all destination buildings and signs inside the portrait frustum.
+      // Keep world geometry at its real scale so paths and picking still agree.
+      const direction = new THREE.Vector3(0, 0.65, 1).normalize();
+      const tanV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+      const tanH = tanV * this.camera.aspect;
+      let distance = 0;
+      this.cameraLook.set(0, 0.4, 0);
+      for (const x of [-5, 5]) for (const y of [-2.4, 3.2]) for (const z of [-5.2, 5.2]) {
+        const dy = y - this.cameraLook.y;
+        const depth = dy * direction.y + z * direction.z;
+        const vertical = dy * direction.z - z * direction.y;
+        distance = Math.max(distance, depth + Math.abs(x) / (tanH * 0.9),
+          depth + Math.abs(vertical) / (tanV * 0.72));
+      }
+      this.cameraTarget.copy(this.cameraLook).addScaledVector(direction, distance);
+      fit = 1;
     } else {
       fit = Math.max(1, this.profile.cameraDistance * 0.8);
     }
+    if (this.scene.fog) this.scene.fog.density = isMobile ? 0.008 : 0.03;
     this.cameraTarget
       .sub(this.cameraLook)
       .multiplyScalar(fit)

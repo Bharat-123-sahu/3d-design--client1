@@ -63,7 +63,7 @@ export function initScrollAnimations() {
   const reduceMotion = prefersReducedMotion();
   const elements = gsap.utils
     .toArray(revealSelector)
-    .filter((element) => !element.closest(".stack-carousel"));
+    .filter((element) => !element.closest(".stack-carousel, .cta-section"));
 
   elements.forEach((element) => {
     if (element.dataset.revealManaged === "true") return;

@@ -114,13 +114,13 @@ export class StickerField {
 
   pickRandomAvailable() {
     let available = this.records.filter(
-      (r) => r.state === STICKER_STATE.AVAILABLE && r.size,
+      (r) => r.state === STICKER_STATE.AVAILABLE,
     );
     if (!available.length && this.records.length) {
       this.generation++;
       this.surface.ids.forEach((id, slot) => this.spawn(id, slot));
       available = this.records.filter(
-        (r) => r.state === STICKER_STATE.AVAILABLE && r.size,
+        (r) => r.state === STICKER_STATE.AVAILABLE,
       );
     }
     if (available.length) {
@@ -233,6 +233,7 @@ export class StickerField {
 
     this.layer.style.display = "block";
     this.visible =
+      this.blob.interactive &&
       this.blob.group.visible &&
       this.blob.reveal.value > 0.05 &&
       document.documentElement.dataset.appState === "content" &&
@@ -442,6 +443,21 @@ export class StickerField {
     }
 
     return Promise.resolve(record);
+  }
+
+  reset() {
+    this.hide();
+    for (const record of this.records) {
+      record.tween?.kill();
+      if (record.element) {
+        gsap.killTweensOf(record.element);
+        record.element.remove();
+      }
+    }
+    this.records.length = 0;
+    this.lockedTarget = null;
+    this.generation++;
+    this.surface.ids.forEach((id, slot) => this.spawn(id, slot));
   }
 
   hide() {

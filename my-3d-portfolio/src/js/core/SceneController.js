@@ -21,7 +21,7 @@ export class SceneController {
   }
 
   setDestination(state) {
-    this.destination = navigationNodes[state] ? state : null;
+    this.destination = navigationNodes[state] || ["team", "company"].includes(state) ? state : null;
     return this.setState(state);
   }
 
@@ -97,13 +97,16 @@ export class SceneController {
       return;
     }
 
-    const destination = navigationNodes[state];
+    const destination = navigationNodes[state] || (["team", "company"].includes(state)
+      ? { ...navigationNodes.home, id: state } : null);
     if (destination) {
       const environment = destination.environment;
       if (destination.ball) {
         this._showOnly(null);
         this.threeScene.liquidBlob.configure(destination.ball, state);
-        this.threeScene.postProcessing.setBloomStrength(0.25);
+        // The orb supplies its own shader glow. Global bloom would wash its
+        // dark surface with the white page background when switching themes.
+        this.threeScene.postProcessing.setBloomStrength(0);
         const color = new THREE.Color(destination.ball.atmosphere);
         gsap.to(
           this.threeScene.liquidBackground.material.uniforms.uColorB.value,

@@ -24,19 +24,6 @@ export class CharacterModel {
         ink: "#24263c",
         white: "#ffffff",
         scarf: "#ec735b",
-      }).map(([name, color]) => [
-        name,
-        new THREE.MeshStandardMaterial({ color, roughness: 0.62 }),
-      ]),
-    );
-    this.materials = Object.fromEntries(
-      Object.entries({
-        fur: "#9293c4",
-        cream: "#fff0d7",
-        pink: "#df9fae",
-        ink: "#24263c",
-        white: "#ffffff",
-        scarf: "#ec735b",
         cyberCyan: "#00e5ff",
         cyberGold: "#ffaa00",
         cyberCoral: "#ff2a7a",
@@ -45,9 +32,9 @@ export class CharacterModel {
         name,
         new THREE.MeshStandardMaterial({
           color,
-          roughness: 0.55,
+          roughness: 0.9,
           ...(name.startsWith("cyber")
-            ? { emissive: color, emissiveIntensity: 1.4 }
+            ? { emissive: color, emissiveIntensity: 0 }
             : {}),
         }),
       ]),

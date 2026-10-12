@@ -278,15 +278,15 @@ async function run() {
 
     await takeScreenshot("02-mobile-world-scene-active");
 
-    // Navigate to /work (has 3D Jelly Ball)
-    console.log("6. Navigating to /work via Router...");
+    // The interactive orb now belongs to Home; other pages use its blurred backdrop.
+    console.log("6. Navigating to Home via Router...");
     await evalJs(`
       (() => {
         const nav = document.querySelector('.character-nav');
         const trigger = nav?.querySelector('.character-nav__trigger');
         trigger?.click();
         setTimeout(() => {
-          const workBtn = document.querySelector('[data-destination="work"]');
+          const workBtn = document.querySelector('[data-destination="home"]');
           workBtn?.click();
         }, 300);
       })()
@@ -299,10 +299,10 @@ async function run() {
       const isContent = await evalJs(
         `document.documentElement.dataset.appState === 'content'`,
       );
-      if (path === "/work" && isContent) break;
+      if (path === "/" && isContent) break;
       await new Promise((r) => setTimeout(r, 300));
     }
-    console.log("Arrived at /work!");
+    console.log("Arrived at Home!");
     await new Promise((r) => setTimeout(r, 1200));
 
     // Inspect Jelly Ball & sticker attachment on mobile

@@ -4,25 +4,34 @@ import { trackDisposer } from "../utils/animationRegistry.js";
 
 /** Route-owned input only. The preview and attached artwork are real 3D meshes. */
 export function mountDestinationHero(root, destination, controller) {
+  if (!controller?.threeScene) return;
+
   const config = navigationNodes[destination]?.ball;
   const hero = root.querySelector(".hero");
-  if (!config || !hero || !controller?.threeScene) return;
-  hero.classList.add("destination-hero");
-  hero.dataset.destinationHero = destination;
-  hero.style.removeProperty("padding-top");
-  hero.style.removeProperty("padding-bottom");
-  root.classList.add("has-jelly-hero");
-  root.style.setProperty("--jelly-accent", config.glow);
-  // Preserve the actual page copy and its reveal hooks, below the first viewport.
-  const introduction = document.createElement("section");
-  introduction.className = "destination-introduction";
-  const content = hero.querySelector(":scope > .container");
-  if (content) introduction.append(content);
-  hero.after(introduction);
-  const cue = document.createElement("span");
-  cue.className = "destination-hero__cue";
-  cue.setAttribute("aria-hidden", "true");
-  hero.append(cue);
+  const isHeroRoute =
+    (destination === "home" || destination === "contact") &&
+    Boolean(hero && config);
+
+  if (isHeroRoute) {
+    hero.classList.add("destination-hero");
+    hero.dataset.destinationHero = destination;
+    hero.style.removeProperty("padding-top");
+    hero.style.removeProperty("padding-bottom");
+    root.classList.add("has-jelly-hero");
+    if (config.glow) {
+      root.style.setProperty("--jelly-accent", config.glow);
+    }
+    // Preserve the actual page copy and its reveal hooks, below the first viewport.
+    const introduction = document.createElement("section");
+    introduction.className = "destination-introduction";
+    const content = hero.querySelector(":scope > .container");
+    if (content) introduction.append(content);
+    hero.after(introduction);
+    const cue = document.createElement("span");
+    cue.className = "destination-hero__cue";
+    cue.setAttribute("aria-hidden", "true");
+    hero.append(cue);
+  }
 
   // A focus-only equivalent gives keyboard users direct placement, with no menu.
   const controls = document.createElement("aside");
@@ -42,6 +51,7 @@ export function mountDestinationHero(root, destination, controller) {
     hover = null;
   const active = () =>
     document.documentElement.dataset.appState === "content" &&
+    controller.threeScene?.liquidBlob?.interactive &&
     !document.documentElement.classList.contains("has-dialog");
 
   const cursorSticker = document.createElement("div");
@@ -97,6 +107,9 @@ export function mountDestinationHero(root, destination, controller) {
   };
   describe();
   listen(window, "routeChanged", describe);
+  listen(window, "orbRecovered", () => {
+    status.textContent = "Pop! A fresh orb is ready for more stickers.";
+  });
   const attach = async (hit) => {
     let id = controller.currentSticker();
     if (!id || !stickerLibrary[id]) {
@@ -123,14 +136,13 @@ export function mountDestinationHero(root, destination, controller) {
     const center = controller.ballCenter();
     const hit = center && controller.hitBall(center.x, center.y);
     if (hit) {
-      controller.triggerClickImpact(hit, 1.3);
       controller.targetSticker(center.x, center.y);
       attach(hit);
     }
   });
   const blocked = (target) =>
-    target.closest(
-      'a,button,input,textarea,select,label,h1,h2,h3,p,li,nav,.character-nav,.jelly-controls,[role="dialog"],.work-card,.gallery-card,.service-row,.work-cinematic',
+    target?.closest?.(
+      'a,button,input,textarea,select,label,nav,.character-nav,.jelly-controls,[role="dialog"],.work-card,.gallery-card,.service-row,.work-cinematic',
     );
   listen(
     document,
@@ -171,7 +183,6 @@ export function mountDestinationHero(root, destination, controller) {
         return;
       const hit = controller.hitBall(event.clientX, event.clientY);
       if (hit) {
-        controller.triggerClickImpact(hit, 1.3);
         controller.targetSticker(event.clientX, event.clientY);
         attach(hit);
       }
@@ -179,6 +190,9 @@ export function mountDestinationHero(root, destination, controller) {
     { passive: true },
   );
   const clearHover = () => {
+    if (controller?.threeScene?.liquidBlob) {
+      controller.threeScene.liquidBlob.hovered = false;
+    }
     hover = previous = null;
     activePreviewId = null;
     cursorSticker.style.opacity = "0";
@@ -204,6 +218,9 @@ export function mountDestinationHero(root, destination, controller) {
       const hit = controller.hitBall(event.clientX, event.clientY);
       controller.targetSticker(event.clientX, event.clientY);
       if (hit) {
+        if (controller?.threeScene?.liquidBlob) {
+          controller.threeScene.liquidBlob.hovered = true;
+        }
         const id = controller.currentSticker();
         updateCursorPreview(id, event.clientX, event.clientY);
         describe();

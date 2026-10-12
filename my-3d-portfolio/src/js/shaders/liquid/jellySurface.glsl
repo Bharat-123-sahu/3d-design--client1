@@ -9,7 +9,7 @@ vec3 jellySurface(vec3 p, float offset) {
   float dent = uSpring * (0.52 - pow(max(0.0, dp), 2.8) * 1.25);
   float dist = acos(dp);
   float ripple = sin(dist * 6.5 - uTime * 15.0) * exp(-dist * 1.6) * uSpring * 0.16;
-  float breath = (1.0 - uReduced) * sin(p.x * 3.0 + p.y * 2.0 + uTime * 1.2) * 0.005;
+  float breath = (1.0 - uReduced) * (sin(p.x * 3.5 + p.y * 2.5 + uTime * 2.4) * 0.014 + cos(p.y * 3.0 + p.z * 2.8 + uTime * 1.8) * 0.011);
   float radius = 1.0 + dent + ripple + breath + offset;
   return p * radius * vec3(1.0 + uSpring * 0.45, 1.0 - uSpring * 0.52, 1.0 + uSpring * 0.28);
 }

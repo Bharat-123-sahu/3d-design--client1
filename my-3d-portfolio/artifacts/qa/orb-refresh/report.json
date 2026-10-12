@@ -1,0 +1,245 @@
+{
+  "checks": [
+    {
+      "name": "Mobile world fits 390px",
+      "data": {
+        "scale": 1,
+        "points": [
+          {
+            "x": 0,
+            "y": -0.13275850000316722,
+            "z": 0.9953346003229547
+          },
+          {
+            "x": -0.4796731046789309,
+            "y": -0.08893791692202174,
+            "z": 0.9955420413530626
+          },
+          {
+            "x": 0.46889033311015904,
+            "y": -0.05826194011296278,
+            "z": 0.995687257499937
+          },
+          {
+            "x": 0,
+            "y": -0.21606799572382893,
+            "z": 0.9949402238360411
+          },
+          {
+            "x": 0,
+            "y": 0.03979282950917812,
+            "z": 0.9961514362257139
+          },
+          {
+            "x": -0.5167190376480193,
+            "y": -0.19433013202939878,
+            "z": 0.9950431280997466
+          },
+          {
+            "x": 0.5167190376480193,
+            "y": -0.19433013202939878,
+            "z": 0.9950431280997466
+          },
+          {
+            "x": 0,
+            "y": 0.03979282950917812,
+            "z": 0.9961514362257139
+          },
+          {
+            "x": -0.6005803532750356,
+            "y": -0.08342240352450088,
+            "z": 0.9955681510873542
+          },
+          {
+            "x": -0.5273900084471151,
+            "y": -0.09032866185454652,
+            "z": 0.9955451071103093
+          }
+        ],
+        "emission": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Mobile world fits 360px",
+      "data": {
+        "scale": 1,
+        "points": [
+          {
+            "x": 0,
+            "y": -0.12469463163718425,
+            "z": 0.9957396062412995
+          },
+          {
+            "x": -0.48900460601891327,
+            "y": -0.08369386465976798,
+            "z": 0.9959229571475885
+          },
+          {
+            "x": 0.47864654267327095,
+            "y": -0.05489934218897816,
+            "z": 0.9960517230751644
+          },
+          {
+            "x": 0,
+            "y": -0.20221736290137787,
+            "z": 0.9953929331402056
+          },
+          {
+            "x": 0,
+            "y": 0.037656275890060695,
+            "z": 0.996465621587509
+          },
+          {
+            "x": -0.5243830938544107,
+            "y": -0.18204300860378278,
+            "z": 0.9954831506267784
+          },
+          {
+            "x": 0.5243830938544107,
+            "y": -0.18204300860378278,
+            "z": 0.9954831506267784
+          },
+          {
+            "x": 0,
+            "y": 0.037656275890060695,
+            "z": 0.996465621587509
+          },
+          {
+            "x": -0.6124099277685259,
+            "y": -0.07852226524175591,
+            "z": 0.9959460839696008
+          },
+          {
+            "x": -0.5376648331936251,
+            "y": -0.0850049788699847,
+            "z": 0.9959256721058031
+          }
+        ],
+        "emission": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Home interactive on mobile",
+      "data": {
+        "hero": true,
+        "interactive": true,
+        "overflow": false
+      },
+      "passed": true
+    },
+    {
+      "name": "Pointer hover zoom",
+      "data": 0.9698870509880043,
+      "passed": true
+    },
+    {
+      "name": "Theme preserves orb shading",
+      "data": {
+        "identical": true,
+        "bloom": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Full orb bursts",
+      "data": {
+        "bursting": true,
+        "count": 24,
+        "cycles": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "Orb recovers empty and usable",
+      "data": {
+        "count": 0,
+        "scale": 1,
+        "interactive": true
+      },
+      "passed": true
+    },
+    {
+      "name": "Scroll keeps orb centered and blurred",
+      "data": {
+        "x": 0,
+        "focus": 0.9998103063205044,
+        "blur": 5.498956684762774
+      },
+      "passed": true
+    },
+    {
+      "name": "Contact CTA gradually reveals orb",
+      "data": {
+        "reveal": 1,
+        "focus": 0.08002688108122477
+      },
+      "passed": true
+    },
+    {
+      "name": "Contact button remains visible",
+      "data": {
+        "top": 745.609375,
+        "opacity": "1",
+        "visibility": "visible"
+      },
+      "passed": true
+    },
+    {
+      "name": "Route work presentation",
+      "data": {
+        "hero": false,
+        "interactive": false,
+        "focus": 1,
+        "controls": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Route about presentation",
+      "data": {
+        "hero": false,
+        "interactive": false,
+        "focus": 1,
+        "controls": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Route contact presentation",
+      "data": {
+        "hero": false,
+        "interactive": false,
+        "focus": 1,
+        "controls": 0
+      },
+      "passed": true
+    },
+    {
+      "name": "Route home presentation",
+      "data": {
+        "hero": true,
+        "interactive": true,
+        "focus": 0,
+        "controls": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "Reduced motion recovery",
+      "data": {
+        "reduced": true,
+        "bursting": false,
+        "scale": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "No browser errors",
+      "data": [],
+      "passed": true
+    }
+  ],
+  "errors": []
+}

@@ -213,21 +213,21 @@ export class ThreeScene {
   }
 
   createLights() {
-    const key = new THREE.DirectionalLight("#ffffff", 2.5);
+    const key = new THREE.DirectionalLight("#ffffff", 0.85);
     key.position.set(4, 5, 5);
 
-    const cyan = new THREE.PointLight("#29d9ff", 16, 12);
+    const cyan = new THREE.PointLight("#29d9ff", 2.2, 12);
     cyan.position.set(-3, 1.5, 3);
 
-    const rose = new THREE.PointLight("#f84f8f", 12, 10);
+    const rose = new THREE.PointLight("#f84f8f", 1.8, 10);
     rose.position.set(3, -1, 3);
 
-    const ambient = new THREE.AmbientLight("#8899bb", 0.6);
+    const ambient = new THREE.AmbientLight("#8899bb", 0.45);
 
-    const purple = new THREE.PointLight("#8855ff", 10, 9);
+    const purple = new THREE.PointLight("#8855ff", 1.4, 9);
     purple.position.set(0, 3, -2);
 
-    const lime = new THREE.PointLight("#bbff5c", 8, 8);
+    const lime = new THREE.PointLight("#bbff5c", 0.9, 8);
     lime.position.set(-2, -2, 2);
 
     this.lights = { key, cyan, rose, ambient, purple, lime };
@@ -248,11 +248,11 @@ export class ThreeScene {
           starOpacity: 1,
           bloom: 1.05,
           ambient: 0.6,
-          key: 2.5,
-          cyan: 16,
-          rose: 12,
-          purple: 10,
-          lime: 8,
+          key: 1.1,
+          cyan: 2,
+          rose: 1.5,
+          purple: 1.2,
+          lime: 1,
         }
       : {
           fog: "#edf4ff",
@@ -262,11 +262,11 @@ export class ThreeScene {
           starOpacity: 0.38,
           bloom: 0.42,
           ambient: 1.15,
-          key: 1.55,
-          cyan: 5.5,
-          rose: 3.5,
-          purple: 4,
-          lime: 2.5,
+          key: 0.9,
+          cyan: 1,
+          rose: 0.8,
+          purple: 0.8,
+          lime: 0.6,
         };
 
     const fogColor = new THREE.Color(targets.fog);
@@ -326,7 +326,7 @@ export class ThreeScene {
       }
     });
 
-    this.postProcessing?.setBloomStrength?.(targets.bloom);
+    this.postProcessing?.setBloomStrength?.(this.liquidBlob?.group.visible ? 0 : targets.bloom);
     this.introEffect?.setTheme?.(theme);
     this.worldScene?.setTheme?.(theme);
     this.navManager?.setTheme?.(theme);
