@@ -53,8 +53,28 @@ export class SurfaceStickers {
     this.previewCenter = new THREE.Vector3(0, 0, 1);
     this.previewTarget = new THREE.Vector3(0, 0, 1);
     this.previewTangent = new THREE.Vector3(1, 0, 0);
-    // Start once; failures remain retryable on the next interaction.
-    this.ids.forEach((id) => this.load(id).catch(() => {}));
+    // Stagger and defer preloading in idle time so initial landing and intro are instantaneous.
+    const scheduleIdleLoad = () => {
+      let index = 0;
+      const loadNext = () => {
+        if (this.destroyed || index >= this.ids.length) return;
+        this.load(this.ids[index++])
+          .catch(() => {})
+          .finally(() => {
+            if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+              window.requestIdleCallback(loadNext, { timeout: 120 });
+            } else {
+              setTimeout(loadNext, 25);
+            }
+          });
+      };
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        window.requestIdleCallback(loadNext, { timeout: 400 });
+      } else {
+        setTimeout(loadNext, 150);
+      }
+    };
+    scheduleIdleLoad();
   }
 
   geometry(capacity) {
@@ -256,6 +276,15 @@ export class SurfaceStickers {
     this.previewTarget.copy(center);
     this.previewTangent.copy(tangent);
     this.previewId = id;
+    if (id && !this.loaded.has(id)) {
+      this.load(id)
+        .then(() => {
+          if (this.previewId === id && this.previewTarget && !this.destroyed) {
+            this.preview.visible = true;
+          }
+        })
+        .catch(() => {});
+    }
     this.preview.visible = this.loaded.has(id);
     this.preview.geometry.instanceCount = 1;
   }

@@ -612,7 +612,7 @@ export class ThreeScene {
     const height = Math.max(this.container.clientHeight, 1);
 
     const isMobile = width <= 768 || width / height < 1.0;
-    this.camera.fov = isMobile ? 54 : 42;
+    this.camera.fov = isMobile ? 48 : 42;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.profile = getViewportProfile();

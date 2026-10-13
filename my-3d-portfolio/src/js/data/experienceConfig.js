@@ -16,7 +16,7 @@ export const characterConfig = {
   visualScale: {
     desktop: 0.7,
     tablet: 0.76,
-    mobile: 0.64,
+    mobile: 0.72,
     tabletMax: 1024,
     mobileMax: 600,
   },

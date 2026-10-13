@@ -253,6 +253,8 @@ export class CharacterNavigationManager {
         distance = Math.max(distance, depth + Math.abs(x) / (tanH * 0.9),
           depth + Math.abs(vertical) / (tanV * 0.72));
       }
+      // Scale down camera distance so the 3D world appears larger, closer, and more prominent on mobile
+      distance = distance * 0.72;
       this.cameraTarget.copy(this.cameraLook).addScaledVector(direction, distance);
       fit = 1;
     } else {
