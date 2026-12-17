@@ -6,6 +6,7 @@ import {
   CAMERA_LERP,
 } from "../data/navigationData.js";
 import { characterConfig } from "../data/experienceConfig.js";
+import { guideState } from "../data/guides.js";
 import { getViewportProfile } from "../utils/responsive.js";
 import { CharacterModel } from "../three/CharacterModel.js";
 
@@ -31,7 +32,14 @@ export class CharacterNavigationManager {
     this.scene = scene;
     this.camera = camera;
     this.worldScene = worldScene;
-    this.model = new CharacterModel();
+    this.model = new CharacterModel(guideState.id);
+    // With the map open and nobody walking, the camera takes in every place.
+    this.overview = false;
+    this.applyGuide = () => {
+      this.model.setCharacter(guideState.id);
+      if (!this.isLocked) this.model.root.visible = guideState.id !== "none";
+    };
+    window.addEventListener("guideChanged", this.applyGuide);
     this.character = { group: this.model.root };
     const parent = this.worldScene?.worldGroup || this.scene;
     parent.add(this.model.root);
@@ -66,7 +74,7 @@ export class CharacterNavigationManager {
 
   unlock() {
     this.isLocked = false;
-    this.model.root.visible = true;
+    this.applyGuide();
     this.model.root.position.fromArray(characterConfig.waiting.position);
     this.model.root.rotation.y = characterConfig.waiting.rotation;
     this.model.setState("idle");
@@ -221,7 +229,7 @@ export class CharacterNavigationManager {
     if (this.isLocked) return;
     this.model.update(delta, this.profile.reduced);
     const node = navigationNodes[this.targetNode || this.currentNode || "home"];
-    if (!this.currentNode && !this.targetNode) {
+    if (!this.targetNode && (this.overview || !this.currentNode)) {
       this.cameraLook.fromArray(characterConfig.waiting.lookAt);
       this.cameraTarget.fromArray(characterConfig.waiting.camera);
     } else if (this.isMoving) {
@@ -289,9 +297,10 @@ export class CharacterNavigationManager {
     this.camera.lookAt(this.look);
   }
   setTheme() {
-    /* Pip retains a consistent fur palette under the scene lighting. */
+    /* Guides are self-lit, so they look the same in either theme. */
   }
   destroy() {
+    window.removeEventListener("guideChanged", this.applyGuide);
     this.timeline?.kill();
     this.model.dispose();
   }

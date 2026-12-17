@@ -1,0 +1,118 @@
+// Paper Baaz: solid sheets with one folded corner, vermilion on ink blue.
+:root[data-design="origami"] {
+  --page-bg: #17245c;
+  --surface: #22337a;
+  --surface-strong: #2c4092;
+  --ink: #fffaf2;
+  --muted: #bcc8ee;
+  --line: rgb(188 200 238 / 0.24);
+  --cyan: #ff6b4d;
+  --cyan-rgb: 255 107 77;
+  --rose: #fffaf2;
+  --lime: #8fd3e0;
+  --purple: #8fd3e0;
+  --on-accent: #1d0a06;
+  --radius: 0px;
+  --fold: 34px;
+  --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --display-weight: 800;
+  --display-track: -0.045em;
+  --display-lead: 0.9;
+  --body: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --hero-size: clamp(3rem, 7.4vw, 7.8rem);
+
+  .navbar__inner { border: 0; background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); border-radius: 0; backdrop-filter: none; }
+  .navbar__logo { letter-spacing: -0.04em; font-size: 1.2rem; }
+  .navbar__link { font-size: 0.88rem; letter-spacing: 0; font-weight: 600; }
+  .navbar__active-pill { border: 0; border-radius: 0; background: var(--cyan); clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+  .navbar__link.is-active { color: var(--on-accent); &::after { display: none; } }
+
+  // Mirrored hero: bird on the left, copy on the right.
+  .destination-hero + .destination-introduction {
+    .container { display: grid; grid-template-columns: min(100%, 540px); justify-content: end; justify-items: start; }
+  }
+  .design-hint { left: 62%; }
+
+  .section-label { font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .btn { border: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+  .btn--ghost { background: var(--surface-strong); }
+  .btn:focus-visible { outline-offset: -5px; outline-color: var(--ink); }
+
+  // The fold: clip the corner, then lay the turned flap over it.
+  .stat-card, .case-block, .testimonial-card, .credential-card, .capability-card, .metric-ribbon__item {
+    position: relative;
+    border: 0;
+    clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+    &::after { position: absolute; z-index: 3; top: 0; right: 0; width: var(--fold); height: var(--fold); content: ""; background: linear-gradient(45deg, var(--cyan) 50%, transparent 50%); pointer-events: none; }
+  }
+
+  // Project: the picture is a letter sliding out of a folded envelope.
+  .work-grid { gap: 40px 48px; @media (min-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; .project-card { grid-column: auto !important; } } @media (min-width: 960px) { &:not(.is-filtered) .project-card:nth-child(even) { margin: 90px 0 -90px; } &:not(.is-filtered) { padding-bottom: 90px; } } }
+  .work-card.project-card {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none !important;
+    backdrop-filter: none;
+    // Back of the envelope, with its open flap, seen behind the letter.
+    &::before { position: absolute; z-index: 0; top: 70px; right: 0; bottom: 0; left: 0; background: color-mix(in srgb, var(--pc) 46%, #0d1640); clip-path: polygon(0 84px, 50% 0, 100% 84px, 100% 100%, 0 100%); content: ""; }
+    .work-card__image { z-index: 1; width: auto; height: clamp(280px, 27vw, 370px); margin: 0 clamp(18px, 3vw, 40px); border-radius: 0; border: 12px solid #fffdf8; border-bottom: 0; }
+    .project-art__corners { display: none; }
+    .project-art > img { padding: 0 0 12%; scale: 1.08; }
+    .work-card__body { position: relative; z-index: 2; margin-top: -64px; padding: 88px 30px 28px; background: linear-gradient(to top right, rgb(0 0 0 / 0.1) 50%, transparent 50.2%), var(--surface); clip-path: polygon(0 0, 50% 62px, 100% 0, 100% 100%, 0 100%); }
+    .work-card__no { position: static; z-index: 4; display: grid; order: 1; place-items: center; width: 56px; height: 56px; margin: -32px auto -24px; border-radius: 50%; background: var(--cyan); color: var(--on-accent); font-size: 1.2rem; opacity: 1; }
+    .work-card__body { order: 2; }
+    .work-card__image { order: 0; }
+    .work-card__cat-badge { border-radius: 0; }
+    .work-card__title { letter-spacing: -0.04em; }
+  }
+  .stack-carousel__card.project-card { .work-card__image { height: clamp(180px, 18vw, 230px); } .work-card__body { margin-top: -50px; padding: 72px 22px 22px; } &::before { background: color-mix(in srgb, var(--pc) 60%, #0d1640); } }
+  .work-filter-btn, .service-row__tag, .work-card__tag { border-radius: 0; }
+
+  .services-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; }
+  .service-row { grid-template-columns: minmax(0, 1fr) 112px; padding: 26px; border: 0; background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); &:hover { background: var(--surface-strong); } }
+  .service-row__index, .service-row__arrow { display: none; }
+  .service-row > .service-row__tags { grid-column: 1 / -1; }
+  .service-row__title { text-transform: none; letter-spacing: -0.03em; font-size: 1.5rem; }
+  .service-row__image-wrap { border-radius: 0; aspect-ratio: 1; }
+  .stat-card { text-align: left; }
+  .stat-card__label { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+  .work-card__title, .process-step__title { text-transform: none; letter-spacing: -0.02em; }
+  .cta-section > .container { border-radius: 0; background: var(--cyan); color: var(--on-accent); clip-path: polygon(0 0, calc(100% - 70px) 0, 100% 70px, 100% 100%, 0 100%);
+    .section-label, .cta-section__sub { color: inherit; }
+    .btn--primary { background: var(--page-bg); color: var(--ink); } }
+}
+
+:root[data-design="origami"][data-theme="light"] {
+  --page-bg: #cfe9ee;
+  --surface: #fffdf8;
+  --surface-strong: #fff;
+  --ink: #14205a;
+  --muted: #47548a;
+  --line: rgb(20 32 90 / 0.18);
+  --cyan: #b62a0b;
+  --cyan-rgb: 182 42 11;
+  --rose: #14205a;
+  --lime: #17697a;
+  --on-accent: #fffaf2;
+}
+
+@media (max-width: 900px) {
+  :root[data-design="origami"] {
+    .services-list { grid-template-columns: minmax(0, 1fr); }
+    .service-row { grid-template-columns: minmax(0, 1fr) 84px; padding: 20px; }
+  }
+}
+@media (max-width: 700px) {
+  :root[data-design="origami"] { --hero-size: clamp(2.8rem, 14vw, 4.2rem); --fold: 26px; }
+}
+
+@media (min-width: 901px) {
+  :root[data-design="origami"] .flight-path {
+    &:nth-child(1) { left: 38%; top: 54%; }
+    &:nth-child(2) { left: 43%; top: 66%; }
+    &:nth-child(3) { left: 37%; top: 78%; }
+    &:nth-child(4) { left: 9%; top: 54%; }
+    &:nth-child(5) { left: 7%; top: 67%; }
+  }
+}

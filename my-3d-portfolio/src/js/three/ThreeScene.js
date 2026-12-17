@@ -1,5 +1,6 @@
 import { getViewportProfile, onViewportChange } from "../utils/responsive.js";
 import { characterConfig } from "../data/experienceConfig.js";
+import { guideState } from "../data/guides.js";
 import * as THREE from "three";
 import { WorldScene } from "./WorldScene.js";
 import gsap from "gsap";
@@ -22,6 +23,17 @@ import { WarpTunnel } from "../effects/WarpTunnel.js";
 import { MagnetAttractor } from "../effects/MagnetAttractor.js";
 import { CampaignHalo } from "../effects/CampaignHalo.js";
 import { ElectricThunderEffect } from "../effects/ElectricThunderEffect.js";
+
+const EFFECTS = {
+  campaignHalo: CampaignHalo,
+  morphBlob: MorphBlob,
+  plasmaRings: PlasmaRings,
+  flowRibbon: FlowRibbon,
+  glassCards: GlassCards,
+  constellationGraph: ConstellationGraph,
+  warpTunnel: WarpTunnel,
+  magnetAttractor: MagnetAttractor,
+};
 
 class LiquidBackground {
   constructor(scene) {
@@ -182,16 +194,11 @@ export class ThreeScene {
     this.createLights();
     this.theme = "dark";
 
-    this.sceneEffects = {
-      campaignHalo: new CampaignHalo(this.scene),
-      morphBlob: new MorphBlob(this.scene),
-      plasmaRings: new PlasmaRings(this.scene),
-      flowRibbon: new FlowRibbon(this.scene),
-      glassCards: new GlassCards(this.scene),
-      constellationGraph: new ConstellationGraph(this.scene),
-      warpTunnel: new WarpTunnel(this.scene),
-      magnetAttractor: new MagnetAttractor(this.scene),
-    };
+    // Built on first use: most visits never need more than one or two of these.
+    this.sceneEffects = {};
+    this.designStage = null;
+    this.quality = 1;
+    this.slowFrames = { count: 0, total: 0 };
     this.introEffect = new ElectricThunderEffect(this.scene, this.camera, {
       reduceMotion: this.reduceMotion,
     });
@@ -202,14 +209,65 @@ export class ThreeScene {
     // Character navigation manager — set externally by main.js
     this.navManager = null;
 
-    for (const effect of Object.values(this.sceneEffects)) {
-      effect.hide?.();
-    }
-
     this.unsubscribeViewport = onViewportChange(this.handleResize, -20);
     this.handleResize();
     this.onReady?.(this);
     this.animate();
+  }
+
+  ensureEffect(key) {
+    const Effect = EFFECTS[key];
+    if (!Effect || this.sceneEffects[key]) return;
+    this.sceneEffects[key] = new Effect(this.scene);
+    this.sceneEffects[key].hide?.();
+  }
+
+  /** Swap the environment layer. `null` restores the original scene exactly. */
+  setDesign(stage, world) {
+    this.designStage = stage;
+    const original = !stage;
+    this.liquidBackground.mesh.visible = original;
+    this.particles.visible = original;
+    this.stars.visible = original;
+    if (stage && this.introEffect) this.introEffect.group.visible = false;
+    this.designFog = world?.fog ?? null;
+    this.worldScene?.setPalette?.(world);
+    this.setTheme(this.theme, false);
+  }
+
+  get ballBloom() {
+    return this.designStage?.bloom ?? 0;
+  }
+
+  /**
+   * Step the internal resolution down when the device cannot hold its frame
+   * rate. One-way per session (until a resize), so it never visibly oscillates.
+   */
+  watchFrameRate(now) {
+    const gap = now - (this.lastTick ?? now);
+    this.lastTick = now;
+    const busy = document.querySelector(".design-curtain.is-active");
+    if (gap <= 0 || gap > 250 || busy || this.profile.reduced) return;
+    const watch = this.slowFrames;
+    watch.total += gap;
+    if (++watch.count < 90) return;
+    const average = watch.total / watch.count;
+    watch.count = watch.total = 0;
+    const budget = this.profile.lowPower ? 40 : 21;
+    watch.strikes = average > budget ? (watch.strikes ?? 0) + 1 : 0;
+    if (watch.strikes < 2 || this.quality <= 0.55) return;
+    watch.strikes = 0;
+    this.quality = Math.max(0.55, this.quality * 0.82);
+    this.applyResolution();
+  }
+
+  applyResolution() {
+    const width = Math.max(this.container.clientWidth, 1);
+    const height = Math.max(this.container.clientHeight, 1);
+    const dpr = this.profile.dpr * this.quality;
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(width, height, false);
+    this.postProcessing?.resize(width, height, { ...this.profile, dpr });
   }
 
   createLights() {
@@ -269,7 +327,9 @@ export class ThreeScene {
           lime: 0.6,
         };
 
-    const fogColor = new THREE.Color(targets.fog);
+    const fogColor = this.designFog
+      ? new THREE.Color().setStyle(this.designFog[dark ? 0 : 1], THREE.LinearSRGBColorSpace)
+      : new THREE.Color(targets.fog);
     const bgA = new THREE.Color(targets.bgA);
     const bgB = new THREE.Color(targets.bgB);
     const particleColor = new THREE.Color(targets.particle);
@@ -326,7 +386,14 @@ export class ThreeScene {
       }
     });
 
-    this.postProcessing?.setBloomStrength?.(this.liquidBlob?.group.visible ? 0 : targets.bloom);
+    this.designStage?.setTheme(theme, animate);
+    if (this.postProcessing)
+      this.postProcessing.bloomCeiling = !this.designStage ? Infinity : dark ? 0.7 : 0;
+    // Darkened corners read as dirt on a pale page.
+    this.postProcessing?.setVignette?.(dark ? undefined : 0);
+    this.postProcessing?.setBloomStrength?.(
+      this.liquidBlob?.group.visible ? this.ballBloom : targets.bloom,
+    );
     this.introEffect?.setTheme?.(theme);
     this.worldScene?.setTheme?.(theme);
     this.navManager?.setTheme?.(theme);
@@ -367,49 +434,36 @@ export class ThreeScene {
     return field;
   }
 
+  /** The map shows only when asked for; pages hide it behind their content. */
   setCharacterPresentation(content) {
     this.container.style.pointerEvents = "auto";
     this.characterContentMode = content;
     this.characterPresentationTween?.kill();
-    this.characterPresence ||= { opacity: 1 };
+    this.characterPresence ||= { opacity: 0 };
     const model = this.navManager?.model;
+    const presence = this.characterPresence;
 
     if (!this.worldScene?.isActive) {
       this.worldScene?.setPresentationOpacity?.(0);
       return;
     }
-
+    const apply = () => {
+      model?.setPresentationOpacity(presence.opacity);
+      this.worldScene?.setPresentationOpacity(presence.opacity);
+    };
     if (!content) {
-      // Re-entering world / travelling: ensure layer 0 is enabled and fade character and destination models back in
       model?.root.traverse((object) => object.layers.enable(0));
       this.worldScene?.setContentMode(false);
-      this.characterPresentationTween = gsap.to(this.characterPresence, {
-        opacity: 1,
-        duration: 0.6,
-        ease: "power2.out",
-        onUpdate: () => {
-          model?.setPresentationOpacity(this.characterPresence.opacity);
-          this.worldScene?.setPresentationOpacity(
-            this.characterPresence.opacity,
-          );
-        },
-      });
-      return;
     }
-
-    // Arrived at destination: slowly and smoothly fade character AND destination models out
-    this.characterPresentationTween = gsap.to(this.characterPresence, {
-      opacity: 0,
-      duration: 1.4,
-      ease: "power2.inOut",
-      onUpdate: () => {
-        model?.setPresentationOpacity(this.characterPresence.opacity);
-        this.worldScene?.setPresentationOpacity(this.characterPresence.opacity);
-      },
+    this.characterPresentationTween = gsap.to(presence, {
+      opacity: content ? 0 : 1,
+      duration: content && presence.opacity === 0 ? 0 : content ? 1 : 0.6,
+      ease: content ? "power2.inOut" : "power2.out",
+      onUpdate: apply,
       onComplete: () => {
+        apply();
         // Once completely faded out, hide from main camera
-        model?.root.traverse((object) => object.layers.disable(0));
-        this.worldScene?.setPresentationOpacity(0);
+        if (content) model?.root.traverse((object) => object.layers.disable(0));
       },
     });
   }
@@ -423,7 +477,7 @@ export class ThreeScene {
     this.characterCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 30);
     this.characterCamera.layers.set(1);
     this.characterLook = new THREE.Vector3();
-    this.characterOffset = new THREE.Vector3(0.75, 0.4, 2.65);
+    this.characterOffset = new THREE.Vector3(0.62, 0.5, 2.65);
     this.characterRenderState = {
       viewport: new THREE.Vector4(),
       scissor: new THREE.Vector4(),
@@ -478,6 +532,8 @@ export class ThreeScene {
       !this.navManager?.model?.root
     )
       return;
+    if (this.companionReading || guideState.id === "none") return;
+    if (document.documentElement.classList.contains("is-guide-tucked")) return;
     const now = performance.now();
     const interval = this.profile?.lowPower ? 90 : 45;
     if (this._lastCompanionRender && now - this._lastCompanionRender < interval)
@@ -522,25 +578,17 @@ export class ThreeScene {
       this.characterLook.copy(this.navManager.character.group.position);
       this.characterLook.y += 0.72 * this.navManager.model.root.scale.x;
       const targetFraming = this.navManager.model.restState === "sit" ? 1 : 0;
-      if (this.companionStudioVisible !== Boolean(targetFraming)) {
-        this.companionStudioVisible = Boolean(targetFraming);
-        for (const key of ["about", "studioDesk", "studioBase"]) {
-          this.worldScene?.markers?.[key]?.traverse((object) =>
-            targetFraming ? object.layers.enable(1) : object.layers.disable(1),
-          );
-        }
-      }
+      this.worldScene?.setCompanionNode(this.navManager.currentNode ?? "home");
       this.characterFraming = this.profile.reduced
         ? targetFraming
         : (this.characterFraming || 0) +
           (targetFraming - (this.characterFraming || 0)) * 0.12;
-      this.characterLook.x -= this.characterFraming * 0.3;
-      this.characterLook.y += this.characterFraming * 0.05;
+      this.characterLook.y += 0.16 - this.characterFraming * 0.05;
       this.characterCamera.position
         .copy(this.characterLook)
         .addScaledVector(
           this.characterOffset,
-          1 + this.characterFraming * 0.28,
+          1.24 + this.characterFraming * 0.06,
         );
       this.characterCamera.lookAt(this.characterLook);
 
@@ -564,36 +612,22 @@ export class ThreeScene {
         this.characterPresence?.opacity ?? 1,
       );
 
-      renderer.readRenderTargetPixels(
-        this.companionRenderTarget,
-        0,
-        0,
-        pixelWidth,
-        pixelHeight,
-        this.companionPixelBuffer,
-      );
-
-      const rowSize = pixelWidth * 4;
-      for (let y = 0; y < pixelHeight; y++) {
-        const srcOffset = (pixelHeight - 1 - y) * rowSize;
-        const dstOffset = y * rowSize;
-        this.companionFlippedBuffer.set(
-          this.companionPixelBuffer.subarray(srcOffset, srcOffset + rowSize),
-          dstOffset,
-        );
-      }
-
-      if (this.characterCanvas.width !== pixelWidth)
-        this.characterCanvas.width = pixelWidth;
-      if (this.characterCanvas.height !== pixelHeight)
-        this.characterCanvas.height = pixelHeight;
-
-      const imgData = new ImageData(
-        this.companionFlippedBuffer,
-        pixelWidth,
-        pixelHeight,
-      );
-      this.characterContext.putImageData(imgData, 0, 0);
+      // A synchronous readback stalls the whole GPU queue; let it arrive later.
+      this.companionReading = true;
+      renderer
+        .readRenderTargetPixelsAsync(
+          this.companionRenderTarget,
+          0,
+          0,
+          pixelWidth,
+          pixelHeight,
+          this.companionPixelBuffer,
+        )
+        .then(() => this.paintCompanion(pixelWidth, pixelHeight))
+        .catch(() => {})
+        .finally(() => {
+          this.companionReading = false;
+        });
 
       this.scene.fog = fog;
       renderer.setRenderTarget(prevRenderTarget);
@@ -601,6 +635,27 @@ export class ThreeScene {
     } catch (e) {
       console.warn("[ThreeScene] renderCharacterView non-fatal error:", e);
     }
+  }
+
+  paintCompanion(pixelWidth, pixelHeight) {
+    if (this.isDestroyed) return;
+    const rowSize = pixelWidth * 4;
+    for (let y = 0; y < pixelHeight; y++) {
+      const srcOffset = (pixelHeight - 1 - y) * rowSize;
+      this.companionFlippedBuffer.set(
+        this.companionPixelBuffer.subarray(srcOffset, srcOffset + rowSize),
+        y * rowSize,
+      );
+    }
+    if (this.characterCanvas.width !== pixelWidth)
+      this.characterCanvas.width = pixelWidth;
+    if (this.characterCanvas.height !== pixelHeight)
+      this.characterCanvas.height = pixelHeight;
+    this.characterContext.putImageData(
+      new ImageData(this.companionFlippedBuffer, pixelWidth, pixelHeight),
+      0,
+      0,
+    );
   }
 
   handleResize = () => {
@@ -617,9 +672,8 @@ export class ThreeScene {
     this.camera.updateProjectionMatrix();
     this.profile = getViewportProfile();
     this.reduceMotion = this.profile.reduced;
-    this.renderer.setPixelRatio(this.profile.dpr);
-    this.renderer.setSize(width, height, false);
-    this.postProcessing?.resize(width, height, this.profile);
+    this.quality = 1;
+    this.applyResolution();
     this.particles.geometry.setDrawRange(0, this.profile.lowPower ? 420 : 1400);
     this.stars.geometry.setDrawRange(0, this.profile.lowPower ? 540 : 1800);
     this.worldScene?.handleResize?.(this.profile);
@@ -650,6 +704,7 @@ export class ThreeScene {
       return;
     }
     const now = performance.now();
+    this.watchFrameRate(now);
     const interval =
       1000 / (this.profile.reduced ? 24 : this.profile.lowPower ? 30 : 60);
     if (this.lastFrame && now - this.lastFrame < interval - 1) return;
@@ -660,7 +715,8 @@ export class ThreeScene {
     const elapsed = this.effectTime;
     const interaction = this.interaction.update();
 
-    this.liquidBackground.update(interaction, elapsed);
+    if (this.liquidBackground.mesh.visible)
+      this.liquidBackground.update(interaction, elapsed);
     this.particles.rotation.y += delta * (this.reduceMotion ? 0.012 : 0.035);
     this.particles.rotation.x =
       interaction.y * (this.reduceMotion ? 0.008 : 0.03);
@@ -707,8 +763,11 @@ export class ThreeScene {
     );
     this.liquidBackground.frameDestination(
       this.camera,
-      this.liquidBlob.group.visible,
+      // Its ripples would otherwise roll over the back row of the map.
+      this.liquidBlob.group.visible || Boolean(this.navManager),
     );
+
+    this.designStage?.update(delta, elapsed, interaction);
 
     this.postProcessing.update(elapsed);
     this.renderCharacterView();

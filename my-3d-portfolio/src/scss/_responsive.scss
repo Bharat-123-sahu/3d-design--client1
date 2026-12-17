@@ -34,8 +34,7 @@
   .case-metric__value { font-size: clamp(1.5rem, 4vw, 2.6rem); }
   .service-row { grid-template-columns: 36px minmax(0,1fr) minmax(90px, 12%) 24px; gap: clamp(12px, 2.2vw, 24px); }
   .service-row__desc { display: block; font-size: .95rem; }
-  .service-row__image-wrap { width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; overflow: clip; }
-  .service-row__image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .service-row__image-wrap { width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; }
   .philosophy-layout, .about-process-header { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: center; gap: clamp(24px, 4vw, 48px); }
   .about-process-header { margin-bottom: 40px; }
   .capabilities-header-layout { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: end; margin-bottom: 40px; }

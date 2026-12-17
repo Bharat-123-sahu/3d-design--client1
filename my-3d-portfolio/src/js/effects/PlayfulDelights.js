@@ -10,13 +10,12 @@ export class PlayfulDelights {
     this.sceneController = sceneController;
     this.characterNav = characterNav;
     this.quotes = [
-      "✨ Pip's ready for adventure!",
-      "⚡ Zoom zoom! Full speed ahead!",
-      "🎨 Tap the glowing Jelly Ball to stick art!",
-      "⭐ Tap any 3D world model to travel!",
-      "🐾 You found my secret jump! High five! ⭐",
-      "🚀 Exploring the digital universe together!",
-      "✨ Having fun yet? Pip is!",
+      "Ready when you are!",
+      "Zoom! Full speed ahead!",
+      "Tap the orb on Home to stick art on it.",
+      "Tap any place on this map to go there.",
+      "You found my secret jump! High five!",
+      "You can pick another guide under Designs.",
     ];
     this.quoteIndex = 0;
     this.initClickSparks();
@@ -115,7 +114,7 @@ export class PlayfulDelights {
     soundFX.pipChirp();
 
     // Trigger Pip model celebration
-    const navManager = this.characterNav?.navManager;
+    const navManager = this.characterNav?.manager;
     if (navManager?.model) {
       navManager.model.react("celebrate");
       // Bouncy jump

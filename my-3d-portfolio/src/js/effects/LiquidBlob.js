@@ -42,6 +42,9 @@ export class LiquidBlob {
         uniforms: this.uniforms,
       }),
     );
+    // The shader displaces the sphere itself; CPU vertices only serve picking.
+    this.mesh.frustumCulled = false;
+    this.designLayout = null;
     this.group.add(this.mesh);
     this.surfaceStickers = new SurfaceStickers(this.mesh, this.uniforms);
     this.stickerField = new StickerField(this);
@@ -50,6 +53,7 @@ export class LiquidBlob {
     this.pointer = new THREE.Vector2();
     this.scratch = new THREE.Vector3();
     this.stickers = [];
+    this.hasStage = true;
     this.scroll = this.focus = this.spring = this.velocity = this.time = 0;
     this.punchScale = new THREE.Vector3(1, 1, 1);
     this.punchTimeline = null;
@@ -76,10 +80,29 @@ export class LiquidBlob {
     this.ctaReveal = 0;
     this.ctaBlur = 0;
     this.hovered = false;
-    this.focus = (id === "home" || id === "contact") ? 0 : 1;
+    this.focus = this.hasStage && (id === "home" || id === "contact") ? 0 : 1;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!this.configured) this.mesh.rotation.set(...config.rotation);
     this.configured = true;
+    this.recolor();
+    gsap.to(this.uniforms.uLight, {
+      value: config.environmentIntensity,
+      duration: 0.8,
+      overwrite: true,
+    });
+    this.group.visible = true;
+    gsap.to(this.reveal, {
+      value: 1,
+      duration: this.reduced ? 0 : 0.8,
+      ease: "power3.out",
+      overwrite: true,
+    });
+  }
+
+  /** Ease to the current palette without disturbing scroll, stickers or motion. */
+  recolor() {
+    const { config } = this;
+    if (!config) return;
     for (const [key, color] of Object.entries({
       uColorA: config.colorA,
       uColorB: config.colorB,
@@ -95,18 +118,21 @@ export class LiquidBlob {
         overwrite: true,
       });
     }
-    gsap.to(this.uniforms.uLight, {
-      value: config.environmentIntensity,
-      duration: 0.8,
-      overwrite: true,
-    });
-    this.group.visible = true;
-    gsap.to(this.reveal, {
-      value: 1,
-      duration: this.reduced ? 0 : 0.8,
-      ease: "power3.out",
-      overwrite: true,
-    });
+  }
+
+  /** Bring the CPU copy up to date with the shader, just before a ray test. */
+  syncSurface() {
+    const position = this.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      this.deform(
+        this.rest[i * 3],
+        this.rest[i * 3 + 1],
+        this.rest[i * 3 + 2],
+        this.scratch,
+      );
+      position.setXYZ(i, this.scratch.x, this.scratch.y, this.scratch.z);
+    }
+    this.geometry.computeBoundingSphere();
   }
 
   hide(immediate = false) {
@@ -271,6 +297,14 @@ export class LiquidBlob {
     camera.updateMatrixWorld();
     this.group.updateMatrixWorld(true);
     this.raycaster.setFromCamera(this.pointer, camera);
+    // Reject distant pointers before paying for the surface.
+    const reach = this.group.scale.x * 1.5;
+    if (
+      this.raycaster.ray.distanceSqToPoint(this.group.position) >
+      reach * reach
+    )
+      return null;
+    this.syncSurface();
     return this.raycaster.intersectObject(this.mesh, false)[0] || null;
   }
 
@@ -409,7 +443,7 @@ export class LiquidBlob {
     }
     if (this.reduced) this.spring = this.velocity = 0;
     const ease = this.reduced ? 1 : 1 - Math.exp(-delta * 7);
-    const isHeroDestination = this.destination === "home" || this.destination === "contact";
+    const isHeroDestination = this.hasStage && (this.destination === "home" || this.destination === "contact");
     let focusTarget = 1;
     if (isHeroDestination) {
       focusTarget = this.scroll;
@@ -422,13 +456,27 @@ export class LiquidBlob {
     const mobile = profile.width <= 700;
     const layout = mobile ? this.config.mobile : this.config;
     const p = this.focus;
-    const targets = {
-      x: 0,
-      y: THREE.MathUtils.lerp(layout.position.y, 0, p),
-      z: layout.position.z + p * this.config.scroll.depth,
-      scale:
-        layout.scale * THREE.MathUtils.lerp(1, this.config.scroll.scale, p),
-    };
+    // A design may place the orb elsewhere, for example under a bird's feet.
+    const placed = this.designLayout?.[mobile ? "mobile" : "desktop"];
+    const between = (key) =>
+      THREE.MathUtils.lerp(placed.hero[key], placed.back[key], p);
+    const growth = placed
+      ? 1
+      : THREE.MathUtils.lerp(1, this.config.scroll.scale, p);
+    const targets = placed
+      ? {
+          x: between("x"),
+          // Short phones: the copy takes more of the screen, so sit higher.
+          y: between("y") + (mobile ? THREE.MathUtils.clamp((800 - window.innerHeight) / 160, 0, 1) * 0.19 * (1 - p) : 0),
+          z: 4,
+          scale: between("scale"),
+        }
+      : {
+          x: THREE.MathUtils.lerp(layout.position.x, 0, p),
+          y: THREE.MathUtils.lerp(layout.position.y, 0, p),
+          z: layout.position.z + p * this.config.scroll.depth,
+          scale: layout.scale * growth,
+        };
     for (const key of Object.keys(targets))
       this.layout[key] += (targets[key] - this.layout[key]) * ease;
     const { x, y, z: distance } = this.layout;
@@ -439,7 +487,7 @@ export class LiquidBlob {
       0.0001,
       Math.min(
         halfHeight * this.layout.scale,
-        widthCap * THREE.MathUtils.lerp(1, this.config.scroll.scale, p),
+        widthCap * growth,
       ) * Math.max(0.0001, this.reveal.value) * this.burst.scale *
         (1 + this.hoverZoom * 0.09),
     );
@@ -471,18 +519,6 @@ export class LiquidBlob {
       this.mesh.rotation.x = tiltX;
       this.mesh.rotation.z = tiltZ;
     }
-    const position = this.geometry.attributes.position;
-    for (let i = 0; i < position.count; i++) {
-      this.deform(
-        this.rest[i * 3],
-        this.rest[i * 3 + 1],
-        this.rest[i * 3 + 2],
-        this.scratch,
-      );
-      position.setXYZ(i, this.scratch.x, this.scratch.y, this.scratch.z);
-    }
-    position.needsUpdate = true;
-    this.geometry.computeBoundingSphere();
     this.uniforms.uTime.value = this.time;
     this.uniforms.uSpring.value = this.spring;
     this.uniforms.uReduced.value = this.reduced ? 1 : 0;
@@ -496,7 +532,9 @@ export class LiquidBlob {
       (x + 1) / 2,
       (y + 1) / 2,
       focusRadius,
-      p * (mobile ? this.config.scroll.mobileBlur : this.config.scroll.blur),
+      placed
+        ? 0
+        : p * (mobile ? this.config.scroll.mobileBlur : this.config.scroll.blur),
     );
   }
 

@@ -7,7 +7,18 @@ export class ThunderIntro {
     threeScene = null,
     sceneController = null,
     lenis = null,
+    palette = null,
+    designs = null,
   } = {}) {
+    this.designs = designs; // Lends its curtain for the grand entrance.
+    // "r, g, b" strings so strokes can carry their own alpha.
+    const rgb = (hex) =>
+      [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+    this.bolt = {
+      aura: palette ? rgb(palette.aura) : "0, 95, 255",
+      core: palette ? rgb(palette.core) : "0, 240, 255",
+      flash: palette ? rgb(palette.aura) : "0, 190, 255",
+    };
     this.threeScene = threeScene;
     this.sceneController = sceneController;
     this.lenis = lenis;
@@ -40,6 +51,7 @@ export class ThunderIntro {
     this.button.addEventListener("pointermove", this.handlePointerMove);
     this.button.addEventListener("pointerleave", this.handlePointerLeave);
 
+    soundFX.warmUp();
     this.prepareScene();
     this.playIntro();
     if (typeof window !== "undefined") window.__THUNDER_INTRO__ = this;
@@ -115,7 +127,7 @@ export class ThunderIntro {
   playIntro() {
     const effect = this.threeScene?.introEffect;
     this.timeline?.kill();
-    this.timeline = gsap.timeline();
+    this.timeline = gsap.timeline().timeScale(1.7);
 
     gsap.set(this.chars, {
       autoAlpha: 0,
@@ -181,7 +193,10 @@ export class ThunderIntro {
           scale: 1,
           duration: this.reduceMotion ? 0.35 : 0.72,
           ease: "back.out(1.8)",
-          onComplete: () => this.setState(INTRO_STATES.READY),
+          onComplete: () => {
+            gsap.set(this.chars, { clearProps: "filter,transform" });
+            this.setState(INTRO_STATES.READY);
+          },
         },
         ">-0.15",
       );
@@ -242,8 +257,7 @@ export class ThunderIntro {
 
   handleStart() {
     if (this.state !== INTRO_STATES.READY || this.isComplete) return;
-    soundFX.thunderZap();
-    const worldExit = this.threeScene?.introEffect?.startExit?.();
+    this.threeScene?.introEffect?.startExit?.();
     this.setState(INTRO_STATES.STARTING);
 
     // Small crisp electrical burst on click (maximum 2 small zaps)
@@ -275,51 +289,10 @@ export class ThunderIntro {
       ease: "power2.out",
     });
 
-    const exitTimeline = gsap.timeline({
-      onComplete: () => this.complete(),
-    });
-
-    exitTimeline
-      .to(this.button, {
-        scale: 0.92,
-        duration: 0.12,
-        ease: "power2.in",
-      })
-      .to(this.button, {
-        autoAlpha: 0,
-        y: -14,
-        scale: 0.96,
-        duration: 0.32,
-        ease: "power2.out",
-      })
-      .to(
-        this.titleLines,
-        {
-          autoAlpha: 0,
-          y: -28,
-          filter: "blur(12px)",
-          duration: this.reduceMotion ? 0.24 : 0.42,
-          stagger: 0.025,
-          ease: "power2.in",
-        },
-        "<",
-      )
-      .add(worldExit || gsap.timeline(), "<")
-      .to(
-        this.overlay,
-        {
-          "--intro-blackout": 0.92,
-          "--intro-reveal": 1,
-          duration: this.reduceMotion ? 0.25 : 0.5,
-          ease: "power3.in",
-        },
-        "<+0.18",
-      )
-      .to(this.overlay, {
-        autoAlpha: 0,
-        duration: this.reduceMotion ? 0.18 : 0.45,
-        ease: "power2.out",
-      });
+    // The chosen design closes over this screen, the page opens behind it, and
+    // only then does the design step aside.
+    gsap.to(this.button, { scale: 0.9, autoAlpha: 0, duration: 0.3, ease: "power2.in" });
+    this.designs.enterSite(this.reduceMotion, () => this.complete());
 
     gsap.to(this.threeScene?.postProcessing?.bloomPass || {}, {
       strength: this.threeScene?.theme === "light" ? 0.42 : 1.05,
@@ -339,7 +312,7 @@ export class ThunderIntro {
   initLightningCanvas() {
     if (!this.canvas || !this.ctx) return;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = 1; // Soft glowing arcs gain nothing from extra density.
       const w = window.innerWidth;
       const h = window.innerHeight;
       this.canvas.width = w * dpr;
@@ -356,11 +329,14 @@ export class ThunderIntro {
 
       const w = window.innerWidth;
       const h = window.innerHeight;
-      this.ctx.clearRect(0, 0, w, h);
+      // Nothing to draw and nothing to erase: leave the compositor alone.
+      const drawing = this.bolts.length > 0 || this.ambientFlash > 0.01;
+      if (drawing || this.canvasDirty) this.ctx.clearRect(0, 0, w, h);
+      this.canvasDirty = drawing;
 
       // Flash background with Dragon Ball Super electric blue ki on lightning strike
       if (this.ambientFlash > 0.01) {
-        this.ctx.fillStyle = `rgba(0, 190, 255, ${this.ambientFlash * 0.16})`;
+        this.ctx.fillStyle = `rgba(${this.bolt.flash}, ${this.ambientFlash * 0.16})`;
         this.ctx.fillRect(0, 0, w, h);
         this.ambientFlash *= 0.88;
       }
@@ -486,8 +462,8 @@ export class ThunderIntro {
 
     // Pass 1: Dragon Ball Super Deep Blue Ki Aura (compact, refined glow)
     ctx.shadowBlur = 12;
-    ctx.shadowColor = "#0055ff";
-    ctx.strokeStyle = `rgba(0, 95, 255, ${alpha * 0.72})`;
+    ctx.shadowColor = `rgb(${this.bolt.aura})`;
+    ctx.strokeStyle = `rgba(${this.bolt.aura}, ${alpha * 0.72})`;
     ctx.lineWidth = Math.max(4.5, 6.5 * thickness);
     ctx.beginPath();
     for (const s of bolt.segments) {
@@ -498,8 +474,8 @@ export class ThunderIntro {
 
     // Pass 2: Electric Cyan Super Saiyan Blue Plasma Core (crisp)
     ctx.shadowBlur = 6;
-    ctx.shadowColor = "#00f0ff";
-    ctx.strokeStyle = `rgba(0, 240, 255, ${alpha * 0.92})`;
+    ctx.shadowColor = `rgb(${this.bolt.core})`;
+    ctx.strokeStyle = `rgba(${this.bolt.core}, ${alpha * 0.92})`;
     ctx.lineWidth = Math.max(2.2, 3.2 * thickness);
     ctx.stroke();
 
@@ -514,7 +490,7 @@ export class ThunderIntro {
     if (bolt.sparks && bolt.sparks.length) {
       ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.95})`;
       ctx.shadowBlur = 6;
-      ctx.shadowColor = "#00f0ff";
+      ctx.shadowColor = `rgb(${this.bolt.core})`;
       for (const sp of bolt.sparks) {
         ctx.save();
         ctx.translate(sp.x, sp.y);

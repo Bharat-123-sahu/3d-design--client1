@@ -8,6 +8,33 @@ export const STICKER_STATE = Object.freeze({
   ATTACHED: "ATTACHED",
 });
 
+/**
+ * One still of the artwork with its shadow painted in. Two dozen animated SVGs
+ * under live filters repaint every frame and held the home page at 12 fps;
+ * these only ever move. Returns null where the browser cannot draw the SVG.
+ */
+function stillOf(image, depth) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context || !image.naturalWidth) return null;
+  const fit = (size * 0.88) / Math.max(image.naturalWidth, image.naturalHeight);
+  const width = image.naturalWidth * fit;
+  const height = image.naturalHeight * fit;
+  context.shadowColor = "rgba(0, 0, 0, 0.5)";
+  context.shadowBlur = 12;
+  context.shadowOffsetY = 8;
+  if ("filter" in context) context.filter = `blur(${depth * 0.6}px)`;
+  try {
+    context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+  } catch {
+    return null;
+  }
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
+  return canvas;
+}
+
 /** Native SVG presentation, projected through the orb's existing camera.
  * One record/element travels; on arrival its renderer becomes a surface instance.
  * Image documents isolate SVG IDs/styles and preserve their native animations.
@@ -58,6 +85,7 @@ export class StickerField {
       top: "0",
       transformOrigin: "50% 50%",
       visibility: "hidden",
+      willChange: "transform, opacity",
     });
     const image = asset.image.cloneNode();
     image.alt = "";
@@ -78,11 +106,18 @@ export class StickerField {
       );
     };
     element.append(image);
+    const still = stillOf(asset.image, slot % 3);
+    if (still) {
+      image.style.display = "none";
+      element.append(still);
+    }
     this.layer.append(element);
     const record = {
       id,
       slot,
       element,
+      image,
+      still,
       state: STICKER_STATE.AVAILABLE,
       emphasis: 0,
       phase: slot * 2.399963,
@@ -250,6 +285,9 @@ export class StickerField {
         height) /
       2;
     const easing = this.blob.reduced ? 1 : 1 - Math.exp(-delta * 8);
+    const placed = this.blob.designLayout;
+    const gathered = placed && placed.stickers !== "all";
+    let shown = 0;
 
     for (const record of this.records) {
       if (
@@ -258,6 +296,12 @@ export class StickerField {
       )
         continue;
       const { depth, phase, slot } = record;
+      if (gathered && record !== this.target && shown >= 7) {
+        record.element.style.visibility = "hidden";
+        record.size = 0;
+        continue;
+      }
+      const place = shown++;
       const ring = Math.floor(slot / 3),
         count = Math.ceil(this.surface.ids.length / 3);
       const baseAngle =
@@ -309,12 +353,22 @@ export class StickerField {
         Math.sin(angle) * (height * (0.35 + depth * 0.044) + orbitWobble) +
         zigzagY;
 
+      if (gathered) {
+        // A short arc below the orb, clear of the bird above and the copy beside it.
+        const arc = Math.PI * (-0.08 + (1.16 * ((place % 7) + 0.5)) / 7);
+        const reach = this.radius * 1.5 + 34 + (depth % 2) * 30;
+        x = ball.x + Math.cos(arc) * reach * 1.25 + zigzagX * 0.2;
+        y = ball.y + Math.sin(arc) * reach * 0.8 + zigzagY * 0.2;
+      }
+
       record.emphasis +=
         ((record === this.target ? 1 : 0) - record.emphasis) * easing;
       const e = record.emphasis;
 
       // Larger size for background stickers
-      record.size = Math.min(width * 0.2, 128 - depth * 16) * (1 + e * 0.2);
+      record.size =
+        Math.min(width * 0.2, gathered ? 74 - depth * 8 : 128 - depth * 16) *
+        (1 + e * 0.2);
 
       // Keep native presentation outside the orb silhouette; no images over its rear surface.
       const dx = x - ball.x,
@@ -365,20 +419,21 @@ export class StickerField {
       style.visibility = "inherit";
       style.transform = `translate(${x - 50}px,${y - 50}px) rotate(${record.rotation}deg) scale(${((record.size / 100) * scalePulse).toFixed(3)})`;
       style.opacity = String(
-        ((0.42 - depth * 0.07) * (1 - e) + 0.95 * e) *
+        (((placed?.stickers === "all" ? 0.95 : 0.42) - depth * 0.07) * (1 - e) + 0.95 * e) *
           this.blob.reveal.value *
           (1 - this.blob.focus * 0.7),
       );
-      if (!this.blob.lowPower || record._lastEmphasis !== e) {
-        record._lastEmphasis = e;
-        const newFilter = this.blob.lowPower
-          ? `drop-shadow(0 4px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 ${e * 10}px rgba(${record.accent},${e * 0.25}))`
-          : `blur(${(0.08 + depth * 0.25) * (1 - e)}px) drop-shadow(0 4px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 ${e * 10}px rgba(${record.accent},${e * 0.25})) brightness(${1 + e * 0.15})`;
-        if (record._currentFilter !== newFilter) {
-          record._currentFilter = newFilter;
-          style.filter = newFilter;
-        }
+      // Only the sticker under the cursor plays its own animation and glows.
+      const live = e > 0.02;
+      if (record.still && record.live !== live) {
+        record.live = live;
+        record.image.style.display = live ? "block" : "none";
+        record.still.style.display = live ? "none" : "block";
       }
+      const filter = live
+        ? `drop-shadow(0 4px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 ${Math.round(e * 10)}px rgba(${record.accent},${(e * 0.25).toFixed(2)}))`
+        : "";
+      if (record.filter !== filter) style.filter = record.filter = filter;
     }
     if (!this.target && this.pointer)
       this.select(this.pointer.x, this.pointer.y);

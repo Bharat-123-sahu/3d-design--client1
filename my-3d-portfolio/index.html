@@ -17,9 +17,22 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
     <title>Bharat Sahu - Digital Marketing Specialist</title>
     <title>Bharat Studio | Where Creativity Meets Technology</title>
+    <script>
+      // Pick the saved design before first paint. Keep in step with DesignManager.
+      try {
+        document.documentElement.dataset.design =
+          new URLSearchParams(location.search).get("design") ||
+          localStorage.getItem("portfolio-design") ||
+          "original";
+      } catch (error) {
+        document.documentElement.dataset.design = "original";
+      }
+    </script>
   </head>
 
   <body>

@@ -1,0 +1,71 @@
+// Cosmic Orb cards: every project is a planet with its own moon.
+:root[data-design="original"] {
+  .work-grid { gap: clamp(40px, 6vw, 84px); grid-template-columns: minmax(0, 1fr) !important; .project-card { grid-column: auto !important; } }
+  .work-card.project-card {
+    --planet: clamp(230px, 27vw, 360px);
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none !important;
+    backdrop-filter: none;
+    // The orbit, tilted, with the moon riding on its edge.
+    &::before, &::after { position: absolute; z-index: 2; top: 50%; left: calc(var(--planet) / 2 + 30px); width: calc(var(--planet) + 44px); aspect-ratio: 1; margin: calc((var(--planet) + 44px) / -2); border-radius: 50%; content: ""; pointer-events: none; }
+    &::before { border: 1px solid color-mix(in srgb, var(--pc) 70%, transparent); }
+    &::after { background: radial-gradient(circle at 50% 0, var(--ink) 0 7px, transparent 8px) 50% 0 / 30px 30px no-repeat; animation: planet-moon 14s linear infinite; }
+    .project-art__corners { display: none; }
+    .work-card__image { width: var(--planet); height: var(--planet); border-radius: 50%; &::after { position: absolute; z-index: 2; inset: 0; border-radius: 50%; box-shadow: inset -26px -30px 60px rgb(6 2 24 / 0.62), inset 10px 12px 26px rgb(255 255 255 / 0.3); content: ""; } &::after { z-index: 0; } }
+    .project-art > img { width: 118%; height: 118%; margin: -9%; padding: 0; }
+    .work-card__cat-badge { padding: 0; background: none !important; color: var(--ink) !important; font-size: 1rem; &::before { display: inline-block; width: 10px; height: 10px; margin-right: 9px; border-radius: 50%; background: var(--pc); content: ""; } }
+    .work-card__tag { padding: 0; border: 0; font-size: 0.92rem; &:not(:last-child)::after { margin-left: 8px; color: var(--pc); content: "/"; } }
+    .work-card__body { justify-content: center; }
+    .work-card__tags { margin-top: 0; }
+  }
+  .work-grid .work-card.project-card {
+    @media (min-width: 821px) {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(60px, 8vw, 120px);
+      min-height: calc(var(--planet) + 44px);
+      padding: 0 30px;
+      .work-card__title { font-size: clamp(2rem, 4vw, 3.6rem); }
+      .work-card__desc { font-size: 1.08rem; }
+      .work-card__body { padding: 0; }
+      &:nth-child(even) { flex-direction: row-reverse; &::before, &::after { right: calc(var(--planet) / 2 + 30px); left: auto; } }
+    }
+    @media (max-width: 820px) {
+      align-items: center;
+      padding-top: 22px;
+      text-align: center;
+      &::before, &::after { top: calc(22px + var(--planet) / 2); left: 50%; }
+      .work-card__body { padding: 36px 0 0; }
+      .work-card__meta-row, .work-card__tags { justify-content: center; }
+    }
+  }
+  .stack-carousel__card.project-card {
+    --planet: clamp(170px, 17vw, 230px);
+    align-items: center;
+    padding-top: 26px;
+    border-radius: 28px;
+    background: radial-gradient(90% 60% at 50% 22%, color-mix(in srgb, var(--pc) 30%, var(--card-base)), var(--card-base)) !important;
+    text-align: center;
+    &::before, &::after { top: calc(26px + var(--planet) / 2); left: 50%; }
+    .work-card__meta-row { justify-content: center; }
+    .work-card__tags { justify-content: center; }
+  }
+  // Numbers sit on small moons.
+  .stat-card { display: grid; aspect-ratio: 1; align-content: center; padding: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--cyan) 24%, var(--card-base)), var(--card-base) 68%); }
+  .stat-card__label { max-width: 11em; margin-inline: auto; letter-spacing: 0; text-transform: none; font-size: 0.92rem; }
+}
+// Daylight: the black orb stays, but never right behind dark words.
+:root[data-design="original"][data-theme="light"] {
+  .page > section:not(.destination-hero, .film, .cta-section) { background: color-mix(in srgb, var(--page-bg) 90%, transparent); }
+  .page > section:first-child:not(.destination-hero) { box-shadow: 0 -140px 0 color-mix(in srgb, var(--page-bg) 90%, transparent); }
+  .destination-hero + .destination-introduction { background: linear-gradient(90deg, color-mix(in srgb, var(--page-bg) 92%, transparent) 40%, transparent 62%) !important; }
+  .page--home .destination-hero + .destination-introduction { background: color-mix(in srgb, var(--page-bg) 90%, transparent) !important; }
+  .film { background: color-mix(in srgb, var(--page-bg) 86%, transparent); }
+  .btn--primary { color: #fff; }
+}
+@media (max-width: 900px) { :root[data-design="original"][data-theme="light"] .page--contact .destination-hero + .destination-introduction { background: linear-gradient(0deg, color-mix(in srgb, var(--page-bg) 92%, transparent) 50%, transparent 64%) !important; } }
+@media (max-width: 700px) { :root[data-design="original"] .stat-card { padding: 10px; .stat-card__value { font-size: 2rem; } .stat-card__label { font-size: 0.82rem; } } }
+@keyframes planet-moon { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { :root[data-design="original"] .work-card.project-card::after { animation: none; } }

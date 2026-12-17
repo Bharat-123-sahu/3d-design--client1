@@ -1,0 +1,168 @@
+// Rail Board: coach blue, station-sign yellow, dot-matrix lettering.
+:root[data-design="rail"] {
+  --page-bg: #071536;
+  --surface: #0e2150;
+  --surface-strong: #17306e;
+  --ink: #fff6df;
+  --muted: #b3c0e2;
+  --line: rgb(179 192 226 / 0.3);
+  --cyan: #ffcb05;
+  --cyan-rgb: 255 203 5;
+  --rose: #ff6a4d;
+  --lime: #36d17c;
+  --purple: #2f6fe0;
+  --on-accent: #10131f;
+  --radius: 10px;
+  --paper: #fff3d2;
+  --print: #171c33;
+  --led: #050b1c;
+  --display: "Anek Latin", "Arial Narrow", sans-serif;
+  --display-weight: 800;
+  --display-track: -0.02em;
+  --display-lead: 0.92;
+  --dots: "Doto", "Courier New", monospace;
+  --body: "Anek Latin", "Segoe UI", sans-serif;
+  --hero-size: clamp(2.5rem, 5.4vw, 5.6rem);
+  --film-rim: #ffcb05;
+  --film-rim-2: #e0301e;
+  --film-rim-width: 9px;
+  --art-pattern: linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 7%, transparent 7.2% 11%, rgb(255 255 255 / 0.2) 11.2% 13%, transparent 13.2%);
+
+  main :where(h1, h2, h3), .stack-carousel__title, .stat-card__value { font-stretch: 84%; }
+
+  .navbar__inner { border: 0; border-bottom: 4px solid var(--cyan); border-radius: 0; }
+  .navbar__logo { font-size: 1.2rem; letter-spacing: 0; }
+  .navbar__link { font-size: 0.95rem; letter-spacing: 0; font-weight: 600; &::after { display: none; } &.is-active { color: var(--on-accent); } }
+  .navbar__active-pill { border: 0; border-radius: 4px; background: var(--cyan); }
+
+  // The headline is the name board at the end of the platform.
+  .destination-hero + .destination-introduction {
+    align-items: end;
+    padding-bottom: clamp(40px, 7vh, 80px);
+    .container { display: grid; justify-items: start; }
+    .hero__title { position: relative; padding: 0.16em 0.34em 0.1em; border: 0.07em solid #10131f; outline: 0.1em solid #ffcb05; border-radius: 0.04em; background: #ffcb05; color: #10131f; }
+    .hero__kicker { order: -1; margin-bottom: 30px; padding: 9px 16px 6px; border-radius: 4px; background: var(--led); color: #ffb000; font-family: var(--dots); font-size: 1.15rem; font-weight: 900; }
+    .hero__tagline { max-width: 32em; margin-top: 32px; padding: 14px 18px; border-radius: 4px; background: color-mix(in srgb, var(--page-bg) 92%, transparent); }
+    .hero__actions { margin-top: 18px; }
+  }
+
+  // Labels and large figures come from the LED board.
+  .section-label { width: fit-content; padding: 8px 14px 5px; border-radius: 4px; background: var(--led); color: #ffb000; font-family: var(--dots); font-size: 1.1rem; font-weight: 900; letter-spacing: 0 !important; text-transform: none; }
+  main .section-title { text-transform: none; }
+  .btn { border-radius: 4px; font-size: 1.05rem; }
+  .btn--ghost { background: var(--page-bg); }
+
+  // Project: a ticket. Punched edges, a stub with the seat number, a barcode.
+  .work-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 22px !important; .project-card { grid-column: auto !important; } }
+  .work-card.project-card {
+    --bite: 13px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(var(--pc) 0 0) 0 0 / 100% 10px no-repeat, var(--paper) !important;
+    color: var(--print);
+    .work-card__title, .work-card__tag { color: var(--print); }
+    .work-card__desc, .work-card__year { color: #4a5070; }
+    .work-card__cat-badge { border-radius: 3px; }
+    .work-card__tag { border: 0; border-radius: 0; padding: 0; font-size: 0.92rem; &:not(:last-child)::after { margin-left: 8px; color: var(--pc); filter: brightness(0.7); content: "▸"; } }
+    .project-art__corners { display: none; }
+    .work-card__image { margin: 24px 18px 0; border-radius: 6px; }
+    .work-card__no { position: static; display: grid; order: 3; margin: 0 18px 18px; padding-top: 12px; border-top: 3px dotted #8b8465; color: var(--print); font-family: var(--dots); font-size: 2.6rem; font-weight: 900; opacity: 1; grid-template-columns: auto 1fr; align-items: center; gap: 4px 18px;
+      &::before { color: #4a5070; font: 600 0.85rem/1 var(--body); content: "Coach"; grid-column: 1; }
+      &::after { grid-column: 2; grid-row: 1 / 3; height: 44px; background: repeating-linear-gradient(90deg, var(--print) 0 2px, transparent 2px 5px, var(--print) 5px 6px, transparent 6px 10px, var(--print) 10px 14px, transparent 14px 16px); content: ""; } }
+  }
+  .stack-carousel__card.project-card .work-card__no { display: none; }
+  @media (min-width: 820px) {
+    .work-grid .work-card.project-card {
+      flex-direction: row;
+      align-items: stretch;
+      background: linear-gradient(var(--pc) 0 0) 0 0 / 12px 100% no-repeat, var(--paper) !important;
+      // Bites out of the edge where the stub tears off, and along both ends.
+      mask: radial-gradient(circle var(--bite) at calc(100% - 190px) 0, transparent 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--bite) at calc(100% - 190px) 100%, transparent 98%, #000) 0 100% / 100% 51% no-repeat;
+      .work-card__image { width: 34%; height: auto; min-height: 250px; margin: 18px 0 18px 30px; }
+      .work-card__body { padding: 26px 34px; }
+      .work-card__go { right: 214px; bottom: 26px; }
+      .work-card__no { width: 190px; flex: none; margin: 0; padding: 28px 24px; border: 0; border-left: 3px dotted #8b8465; grid-template: auto auto 1fr / 1fr; align-content: start; gap: 2px; font-size: 5rem; line-height: 0.95;
+        &::before { font-size: 1rem; }
+        &::after { grid-column: 1; grid-row: 3; align-self: end; height: 62px; } }
+    }
+  }
+  .gallery-card { border: 8px solid var(--paper); border-radius: 4px; .gallery-card__meta { background: var(--paper); } .gallery-card__title { color: var(--print); } .gallery-card__type-label { color: #8a3a00; } }
+  .cinema-card { border: 0; border-top: 10px solid var(--project-color); border-radius: 12px; background: var(--paper); h3 { color: var(--print); } p { color: #4a5070; } span { color: #4a5070 !important; } }
+  .dice-face.cinema-card { border-top: 0; }
+
+  // Services: rows of the departures board.
+  .services-list { padding: 8px 22px 12px; border: 6px solid #1a2440; border-radius: 10px; background: var(--led); --ink: #fff6df; --muted: #9fb0da; --line: rgb(179 192 226 / 0.18); --cyan: #ffb000; }
+  .service-row { grid-template-columns: 74px minmax(0, 1fr) 120px 30px; padding: 20px 6px; &:hover { background: #0e1a3a; } }
+  .service-row__index { color: #36d17c; font-family: var(--dots); font-size: 2.1rem; font-weight: 900; letter-spacing: 0; }
+  .service-row__title { color: #ffb000; font-family: var(--dots) !important; font-size: clamp(1.4rem, 2.5vw, 2.1rem); font-weight: 900 !important; letter-spacing: 0; line-height: 1.05; text-transform: none; }
+  .service-row__image-wrap { border-radius: 4px; }
+
+  // Numbers: LED counters.
+  .stat-card, .metric-ribbon__item { border: 5px solid #1a2440; border-radius: 10px; background: radial-gradient(circle, rgb(255 255 255 / 0.05) 1px, transparent 1.5px) 0 0 / 6px 6px, var(--led); text-align: left; }
+  .stat-card__value, .metric-ribbon__value { color: #ffb000; font-family: var(--dots) !important; font-weight: 900 !important; font-size: clamp(3rem, 5.4vw, 5rem); line-height: 1; }
+  .stats-grid > :nth-child(3n + 2) .stat-card__value { color: #ff5a3c; }
+  .stats-grid > :nth-child(3n) .stat-card__value { color: #36d17c; }
+  .stat-card__label, .metric-ribbon__label { color: #d7dff5; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
+
+  // Process and Experience: stations on a line map.
+  .process-steps, .experience-timeline { border: 0; padding-left: 20px; }
+  .process-steps::before, .process-steps::after { left: 42px; width: 8px; }
+  .process-steps::before { background: #2f6fe0; }
+  .process-steps::after { background: var(--cyan); box-shadow: none; }
+  .process-step { grid-template-columns: 52px 1fr; align-items: start; gap: 30px; padding: 20px 0; border: 0; &.is-active { background: none; .process-step__num { border-color: var(--cyan); } } }
+  .process-step__num { display: grid; place-items: center; width: 52px; height: 52px; border: 6px solid #2f6fe0; border-radius: 50%; background: var(--paper); color: var(--print); font-size: 1.1rem; opacity: 1; }
+  .process-step__title { font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: 0; text-transform: none; }
+  .process-step__desc { font-size: 1.05rem; }
+  .experience-timeline { position: relative; &::before { position: absolute; top: 40px; bottom: 60px; left: 20px; width: 8px; background: var(--cyan); content: ""; } }
+  .experience-item { position: relative; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 36px 60px; border: 0; &::before { position: absolute; top: 22px; left: -10px; width: 30px; height: 30px; border: 6px solid var(--cyan); border-radius: 50%; background: var(--page-bg); content: ""; } }
+  .experience-item__company { text-transform: none; }
+
+  .capability-card, .credential-card, .case-block, .testimonial-card { border: 0; border-radius: 10px; border-left: 12px solid var(--cyan); background: var(--surface); }
+  .credentials-grid > :nth-child(2) { border-color: #e0301e; }
+  .credentials-grid > :nth-child(3) { border-color: #36d17c; }
+  .capabilities-grid > :nth-child(4n + 2), .contact-next__steps > :nth-child(2) { border-color: #2f6fe0; }
+  .capabilities-grid > :nth-child(4n + 3), .contact-next__steps > :nth-child(3) { border-color: #e0301e; }
+  .capabilities-grid > :nth-child(4n) { border-color: #36d17c; }
+  .credential-card__label { font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+  .stack-carousel__title { text-transform: none; }
+  .contact-starter, .work-filter-btn, .stack-carousel__control, .contact-social__link, .form-control { border-radius: 4px; }
+  .cta-section > .container { border: 8px solid #10131f; outline: 10px solid #ffcb05; border-radius: 2px; background: #ffcb05; color: #10131f; .cta-section__title { font-size: clamp(2.6rem, 8vw, 8rem); } .cta-section__sub { color: inherit; font-size: 1.2rem; } .btn--primary { border-color: #10131f; background: #10131f; color: #ffcb05; } .btn--ghost { background: transparent; border-color: #10131f; color: #10131f; } }
+}
+
+:root[data-design="rail"][data-theme="light"] {
+  --page-bg: #fbf3df;
+  --surface: #fffdf6;
+  --surface-strong: #fff;
+  --ink: #0f1b40;
+  --muted: #475276;
+  --line: rgb(15 27 64 / 0.24);
+  --cyan: #0d3f96;
+  --cyan-rgb: 13 63 150;
+  --rose: #b8260f;
+  --lime: #0f7a43;
+  --on-accent: #fff;
+  --paper: #fff;
+  --film-rim: #0d3f96;
+  .navbar__inner { border-bottom-color: #ffcb05; }
+  .service-row { background: none; box-shadow: none; &:hover { background: #0e1a3a; } }
+  .work-card.project-card { filter: drop-shadow(0 6px 16px rgb(15 27 64 / 0.14)); }
+  .experience-item::before { border-color: #0d3f96; }
+  .destination-hero + .destination-introduction .hero__tagline { color: var(--ink); }
+}
+
+@media (max-width: 900px) {
+  :root[data-design="rail"] {
+    .service-row { grid-template-columns: 46px minmax(0, 1fr); gap: 12px; }
+    .service-row__index { display: block; font-size: 1.5rem; }
+    .service-row__image-wrap { display: none; }
+    .services-list { padding-inline: 12px; }
+  }
+}
+@media (max-width: 700px) {
+  :root[data-design="rail"] {
+    --hero-size: clamp(2.2rem, 11vw, 3.4rem);
+    .destination-hero + .destination-introduction { .hero__kicker { margin-bottom: 22px; font-size: 0.95rem; } .hero__tagline { margin-top: 22px; padding: 10px 12px; } }
+    .experience-item { padding-left: 34px; &::before { left: -11px; } }
+    .experience-timeline { padding-left: 10px; &::before { left: 10px; } }
+  }
+}

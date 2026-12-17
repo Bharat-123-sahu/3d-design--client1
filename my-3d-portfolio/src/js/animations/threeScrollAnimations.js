@@ -21,16 +21,11 @@ export function initThreeScrollAnimations(threeScene, sceneController = null) {
   const hero = document.querySelector('.destination-hero');
   if (ball) {
     if (hero) {
-      const destination = sceneController?.destination;
-      const isContact = destination === "contact" || hero.dataset.destinationHero === "contact";
-      const scrollDistance = isContact ? 1.6 : ball.scroll.distance;
       createRouteTrigger({
         id: 'route:destination-jelly',
         trigger: hero,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * scrollDistance)}`,
-        pin: isContact,
-        pinSpacing: isContact,
+        end: () => `+=${Math.round(window.innerHeight * ball.scroll.distance)}`,
         scrub: prefersReducedMotion() ? false : 0.4,
         onUpdate: trigger => {
           sceneController.setDestinationScroll(trigger.progress);
@@ -50,10 +45,11 @@ export function initThreeScrollAnimations(threeScene, sceneController = null) {
         // Phase 1 (p from 0 to 0.40): Ball comes to foreground & stays sharp and interactive
         // Phase 2 (p from 0.40 to 1.0): Ball gradually re-blurs and contact container smoothly rises up
         const revealProgress = Math.min(1, p / 0.35);
-        threeScene.liquidBlob.ctaReveal = revealProgress;
+        const blob = threeScene?.liquidBlob; // Absent when WebGL is unavailable.
+        if (blob) blob.ctaReveal = revealProgress;
 
         const blurProgress = Math.max(0, Math.min(1, (p - 0.38) / 0.58));
-        threeScene.liquidBlob.ctaBlur = blurProgress;
+        if (blob) blob.ctaBlur = blurProgress;
 
         if (content) {
           const contentAlpha = Math.max(0, Math.min(1, (p - 0.42) / 0.5));

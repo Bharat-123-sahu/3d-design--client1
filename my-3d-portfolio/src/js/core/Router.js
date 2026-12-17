@@ -4,6 +4,8 @@ import { cleanupRouteAnimations } from "../utils/animationRegistry.js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ContentVisibilityManager } from "./ContentVisibilityManager.js";
+import { sectionOf } from "../data/siteMap.js";
+import { siteContent } from "../data/siteContent.js";
 import { mountDestinationHero } from "../components/DestinationHero.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,6 +54,35 @@ export class Router {
     this.contentManager.hideAll({ clear: true, animate: false });
   }
 
+  /** The intro is over: pages may open from now on. */
+  leaveIntro() {
+    if (this.appState === APP_STATE.INTRO) this._setAppState(APP_STATE.DESTINATION);
+  }
+
+  /** Put the page away and show the 3D map. Optional: every page opens without it. */
+  async openMap() {
+    if (this.isTransitioning || this.appState === APP_STATE.WORLD) return false;
+    this.isTransitioning = this.transitionManager.isTransitioning = true;
+    this.returnPath = this.activePath ?? "/";
+    this.lenis?.stop();
+    window.dispatchEvent(new CustomEvent("routeTransition", { detail: { busy: true } }));
+    try {
+      cleanupRouteAnimations();
+      await this.transitionManager.exitContent(this.contentManager, !prefersReducedMotion());
+      this.lenis ? this.lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0);
+      this.sceneController?.setState("waiting");
+      this.enterWorldMode();
+    } finally {
+      this.isTransitioning = this.transitionManager.isTransitioning = false;
+      window.dispatchEvent(new CustomEvent("routeTransition", { detail: { busy: false } }));
+    }
+    return true;
+  }
+
+  closeMap() {
+    if (this.appState === APP_STATE.WORLD) this.navigateTo(this.returnPath ?? "/", true, { walk: false });
+  }
+
   enterWorldMode() {
     cleanupRouteAnimations();
     this._setAppState(APP_STATE.WORLD);
@@ -61,7 +92,7 @@ export class Router {
     this._updateActivePill(null);
   }
 
-  async navigateTo(path, animate = true, { history = true } = {}) {
+  async navigateTo(path, animate = true, { history = true, walk = true, from = null } = {}) {
     const requested = this._normalizePath(path);
     if (this.appState === APP_STATE.INTRO) return false;
     if (this.isTransitioning) {
@@ -73,18 +104,26 @@ export class Router {
     const normPath = route.path;
     if (normPath === this.activePath && this.appState === APP_STATE.CONTENT) return true;
     animate = animate && !prefersReducedMotion();
+    // The guide walks only across the open map. Anywhere else a click on a link
+    // opens its page at once.
+    this.walking = walk && animate && this.appState === APP_STATE.WORLD;
     this.isTransitioning = true;
     this.transitionManager.isTransitioning = true;
     window.dispatchEvent(new CustomEvent("routeTransition", { detail: { busy: true } }));
     this.lenis?.stop();
     try {
+      const leaving = animate && this.appState === APP_STATE.CONTENT;
+      const flight = leaving ? this.takeOff?.(from) : null;
+      document.documentElement.classList.add("is-leaving-page");
+      if (flight) await flight.away;
       cleanupRouteAnimations();
-      await this.transitionManager.exitContent(this.contentManager, animate && this.appState === APP_STATE.CONTENT);
+      await Promise.all([this.transitionManager.exitContent(this.contentManager, leaving), flight?.gone]);
       this.activePath = null;
+      document.documentElement.classList.remove("is-leaving-page");
       this._setAppState(APP_STATE.TRAVELING);
       this.sceneController?.setState("transition");
       if (this.navManager && navigationNodes[route.scene]) {
-        await this.navManager.navigate(route.scene, { immediate: !animate });
+        await this.navManager.navigate(route.scene, { immediate: !this.walking });
       }
       this._setAppState(APP_STATE.DESTINATION);
       await this._swapContent(route, animate);
@@ -94,6 +133,8 @@ export class Router {
         if (history && window.location.pathname !== normPath) window.history.pushState(state, "", normPath);
         else window.history.replaceState(state, "", normPath + window.location.search + window.location.hash);
       }
+      const { brand } = siteContent;
+      document.title = route.title ? `${route.title} · ${brand.name}` : `${brand.name} · ${brand.positioning}`;
       this._updateActiveLink(normPath);
       this._updateActivePill(normPath);
       const heading = this.root.querySelector("h1");
@@ -109,6 +150,7 @@ export class Router {
     } finally {
       this.isTransitioning = false;
       this.transitionManager.isTransitioning = false;
+      document.documentElement.classList.remove("is-leaving-page");
       this.lenis?.start();
       window.dispatchEvent(new CustomEvent("routeTransition", { detail: { busy: false } }));
       if (this.pendingHistory !== null) {
@@ -144,7 +186,10 @@ export class Router {
   _setAppState(state) {
     this.appState = state;
     document.documentElement.dataset.appState = state.toLowerCase();
-    this.sceneController?.threeScene?.setCharacterPresentation(state === APP_STATE.CONTENT);
+    const onMap = state === APP_STATE.WORLD || (this.walking && state !== APP_STATE.CONTENT);
+    const three = this.sceneController?.threeScene;
+    three?.setCharacterPresentation(!onMap);
+    if (three?.navManager) three.navManager.overview = state === APP_STATE.WORLD;
   }
 
   _bindEvents() {
@@ -164,7 +209,8 @@ export class Router {
       document.getElementById("mobile-menu")?.classList.remove("is-open");
       document.getElementById("hamburger-btn")?.classList.remove("is-open");
 
-      this.navigateTo(href, true);
+      const box = link.getBoundingClientRect();
+      this.navigateTo(href, true, { from: { x: box.left + box.width / 2, y: box.top + box.height / 2 } });
     });
 
     window.addEventListener("popstate", () => {
@@ -187,13 +233,17 @@ export class Router {
     this.isTransitioning = false;
   }
 
+  /** Mark the open page, and in the navbar the menu it belongs to. */
   _updateActiveLink(path) {
-    document
-      .querySelectorAll(".navbar__link, .navbar__mobile-link")
-      .forEach((link) => {
-        const href = this._normalizePath(link.getAttribute("href") || "");
-        link.classList.toggle("is-active", Boolean(path) && href === path);
-      });
+    const section = path && sectionOf(path);
+    const home = section && this._normalizePath(section.href);
+    document.querySelectorAll(".navbar__link, .navbar__mobile-link").forEach((link) => {
+      link.classList.toggle("is-active", this._normalizePath(link.getAttribute("href")) === home);
+    });
+    document.querySelectorAll(".navbar a[data-route], .footer a[data-route]").forEach((link) => {
+      if (path && this._normalizePath(link.getAttribute("href")) === path) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   _updateActivePill(path) {
@@ -207,7 +257,7 @@ export class Router {
     }
 
     const navRect = activeLink.closest(".navbar__nav")?.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
+    const linkRect = activeLink.parentElement.getBoundingClientRect();
     if (!navRect) return;
 
     gsap.to(pill, {

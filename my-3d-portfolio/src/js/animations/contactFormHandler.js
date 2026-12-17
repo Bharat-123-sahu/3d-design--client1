@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { takeBrief } from "./subPages.js";
 import { sendContactForm } from "../services/emailService.js";
 
 export function initContactFormHandler() {
@@ -13,6 +14,29 @@ export function initContactFormHandler() {
   if (form.dataset.handlerInitialized) return;
   form.dataset.handlerInitialized = "true";
 
+  // A starter line picks the service and begins the message.
+  const draft = form.querySelector('[name="message"]');
+  const starters = [...document.querySelectorAll(".contact-starter")];
+  const ours = () => starters.some((s) => s.dataset.starterText.trim() === draft.value.trim());
+  for (const starter of starters)
+    starter.addEventListener("click", () => {
+      form.querySelector('[name="project_type"]').value = starter.dataset.starterType;
+      // Never write over something the visitor typed.
+      if (!draft.value.trim() || ours()) draft.value = starter.dataset.starterText;
+      starters.forEach((s) => s.setAttribute("aria-pressed", String(s === starter)));
+      draft.focus({ preventScroll: true });
+      draft.setSelectionRange(draft.value.length, draft.value.length);
+      form.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+
+  // A letter written on the "Build your brief" page arrives here.
+  const brief = takeBrief();
+  if (brief?.text) {
+    draft.value = brief.text;
+    if (brief.type) form.querySelector('[name="project_type"]').value = brief.type;
+    setTimeout(() => form.isConnected && form.scrollIntoView({ block: "center", behavior: "smooth" }), 900);
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -25,8 +49,8 @@ export function initContactFormHandler() {
     if (!name || !email || !type || !message) {
       showStatus(
         "error",
-        "MISSING FIELDS",
-        "Please fill out all required fields before submitting.",
+        "Almost there",
+        "Your name, email, what you need help with and a message are needed before this can be sent.",
       );
       return;
     }
@@ -35,8 +59,8 @@ export function initContactFormHandler() {
     if (!emailRegex.test(email)) {
       showStatus(
         "error",
-        "INVALID EMAIL",
-        "Please enter a valid email address.",
+        "Check the email address",
+        "It looks incomplete, so my reply would not reach you.",
       );
       return;
     }
@@ -44,8 +68,8 @@ export function initContactFormHandler() {
     if (message.length < 10) {
       showStatus(
         "error",
-        "MESSAGE TOO SHORT",
-        "Please provide a bit more detail in your message.",
+        "A little more, please",
+        "One full sentence about what you sell is enough.",
       );
       return;
     }
@@ -55,7 +79,7 @@ export function initContactFormHandler() {
     submitBtn.style.opacity = "0.7";
     submitBtn.style.cursor = "not-allowed";
     const originalBtnText = btnText.innerText;
-    btnText.innerText = "SENDING...";
+    btnText.innerText = "Sending…";
 
     // Clear previous status
     statusContainer.className = "form-status js-form-status";
@@ -67,8 +91,8 @@ export function initContactFormHandler() {
       // Success state
       showStatus(
         "success",
-        "MESSAGE SENT",
-        "Thanks! Your message has been received. We'll get back to you soon.",
+        "Message sent",
+        "Thank you. I will read it and reply to your email.",
       );
       form.reset();
     } catch (error) {
@@ -78,14 +102,14 @@ export function initContactFormHandler() {
       if (error.message === "MISSING_ENV_KEYS") {
         showStatus(
           "error",
-          "SERVER RESTART REQUIRED",
-          "Environment keys not loaded. Please restart your Vite server (Ctrl+C then npm run dev) so it can read the .env file.",
+          "The form is not connected",
+          "Please use the email address on this page instead.",
         );
       } else {
         showStatus(
           "error",
-          "SOMETHING WENT WRONG",
-          `Unable to send your message right now. Details: ${error.text || error.message || error}`,
+          "That did not go through",
+          "Your message is still in the form. Try again in a minute, or use the email address on this page.",
         );
       }
     } finally {

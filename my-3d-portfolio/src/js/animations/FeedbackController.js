@@ -227,7 +227,7 @@ export function initFeedback(character) {
         status.className = "feedback-status";
       }
       if (reaction) {
-        reaction.textContent = "Pick a feeling. Watch Pip respond.";
+        reaction.textContent = "Pick a feeling to get a reaction.";
       }
       character?.react("wave");
 

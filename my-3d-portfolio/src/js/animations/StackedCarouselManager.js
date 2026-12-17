@@ -63,12 +63,17 @@ export class StackedCarouselManager {
       this.pointerStart = null;
       this.root.classList.remove("is-dragging");
     };
+    // Letting go of a swipe over a card must not open it.
+    this.clickHandler = (event) => {
+      if (this.root.dataset.dragged === "true" && event.target.closest("a")) event.preventDefault();
+    };
     this.resizeHandler = () => this.render(true);
 
     this.nextBtn?.addEventListener("click", this.nextHandler);
     this.prevBtn?.addEventListener("click", this.prevHandler);
     window.addEventListener("keydown", this.keyHandler);
     window.addEventListener("portfolio:filter", this.filterHandler);
+    this.root.addEventListener("click", this.clickHandler);
     this.root.addEventListener("pointerdown", this.pointerDownHandler);
     this.root.addEventListener("pointercancel", this.pointerUpHandler);
     window.addEventListener("pointerup", this.pointerUpHandler);
@@ -99,36 +104,20 @@ export class StackedCarouselManager {
 
   layoutFor(diff) {
     const narrow = window.matchMedia("(max-width: 720px)").matches;
-    const offset = narrow ? 72 : 76;
+    // Neighbours fan out only as far as the stage allows; the text sits beside it.
+    const { offsetWidth: card, parentElement: stage } = this.cards[0];
+    const room = ((stage.clientWidth / 2 - card * 0.45) / Math.max(1, card)) * 100;
+    const offset = narrow ? 72 : Math.min(76, Math.max(24, room));
 
+    // Cards hang from their own centre, hence the -50.
     if (diff === 0) {
-      return { xPercent: 0, scale: 1, autoAlpha: 1, zIndex: 10, rotateY: 0 };
+      return { xPercent: -50, scale: 1, autoAlpha: 1, zIndex: 10, rotateY: 0 };
     }
-    if (diff === -1) {
-      return {
-        xPercent: -offset,
-        scale: 0.9,
-        autoAlpha: 0.66,
-        zIndex: 5,
-        rotateY: -5,
-      };
+    const side = Math.sign(diff);
+    if (Math.abs(diff) === 1) {
+      return { xPercent: -50 + side * offset, scale: 0.9, autoAlpha: 0.66, zIndex: 5, rotateY: side * 5 };
     }
-    if (diff === 1) {
-      return {
-        xPercent: offset,
-        scale: 0.9,
-        autoAlpha: 0.66,
-        zIndex: 5,
-        rotateY: 5,
-      };
-    }
-    return {
-      xPercent: diff < 0 ? -104 : 104,
-      scale: 0.82,
-      autoAlpha: 0,
-      zIndex: 1,
-      rotateY: diff < 0 ? -9 : 9,
-    };
+    return { xPercent: -50 + side * (offset + 28), scale: 0.82, autoAlpha: 0, zIndex: 1, rotateY: side * 9 };
   }
 
   go(direction) {
@@ -162,7 +151,9 @@ export class StackedCarouselManager {
         } : undefined,
       };
 
-      card.tabIndex = diff === 0 ? 0 : -1;
+      const link = card.querySelector("a");
+      if (link) link.tabIndex = diff === 0 ? 0 : -1;
+      else card.tabIndex = diff === 0 ? 0 : -1;
       card.setAttribute("aria-hidden", String(diff !== 0));
       card.classList.toggle("is-active", diff === 0);
       card.classList.toggle("is-previous", diff === -1);
@@ -217,6 +208,7 @@ export class StackedCarouselManager {
     this.prevBtn?.removeEventListener("click", this.prevHandler);
     window.removeEventListener("keydown", this.keyHandler);
     window.removeEventListener("portfolio:filter", this.filterHandler);
+    this.root.removeEventListener("click", this.clickHandler);
     this.root.removeEventListener("pointerdown", this.pointerDownHandler);
     this.root.removeEventListener("pointercancel", this.pointerUpHandler);
     window.removeEventListener("pointerup", this.pointerUpHandler);

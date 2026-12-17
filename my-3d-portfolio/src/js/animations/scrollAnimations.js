@@ -103,7 +103,7 @@ export function initScrollAnimations() {
         ease: "none",
         scrollTrigger: {
           id: "route:hero-title-drift",
-          trigger: ".hero",
+          trigger: heroTitle.closest("section"),
           start: "top top",
           end: "bottom top",
           scrub: true,

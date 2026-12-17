@@ -22,6 +22,15 @@ class SoundEffectsManager {
     }
   }
 
+  /**
+   * Opening the sound device can hold the page for seconds on a busy computer,
+   * so it happens while the site is loading and not on the first click. It stays
+   * silent until a click resumes it.
+   */
+  warmUp() {
+    if (!this.muted) this._init();
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     if (typeof localStorage !== "undefined") {
@@ -213,6 +222,113 @@ class SoundEffectsManager {
     osc.start(now);
     osc.stop(now + 0.38);
   }
+
+  /**
+   * Three soft strokes of big wings: filtered noise, no samples to download.
+   */
+  wingBeat() {
+    if (this.muted) return;
+    this._init();
+    if (!this.ctx) return;
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+
+    const { ctx } = this;
+    const length = Math.floor(ctx.sampleRate * 0.3);
+    const noise = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+    [0.12, 0.44, 0.74].forEach((delay, i) => {
+      const at = ctx.currentTime + delay;
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      source.buffer = noise;
+      filter.type = "bandpass";
+      filter.Q.value = 0.8;
+      filter.frequency.setValueAtTime(260, at);
+      filter.frequency.exponentialRampToValueAtTime(820, at + 0.1);
+      filter.frequency.exponentialRampToValueAtTime(180, at + 0.28);
+      gain.gain.setValueAtTime(0.001, at);
+      gain.gain.linearRampToValueAtTime(0.22 - i * 0.06, at + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => [source, filter, gain].forEach((node) => node.disconnect());
+      source.start(at);
+      source.stop(at + 0.3);
+    });
+  }
+
+  /** A pitched note: [start, frequency, length, volume, shape, slide to]. */
+  _note([at, from, length, volume, type = "sine", to = from]) {
+    const { ctx } = this;
+    const start = ctx.currentTime + at;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + Math.min(0.02, length / 3));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    osc.connect(gain).connect(ctx.destination);
+    osc.onended = () => [osc, gain].forEach((node) => node.disconnect());
+    osc.start(start);
+    osc.stop(start + length + 0.02);
+  }
+
+  /** Filtered noise: [start, length, volume, from Hz, to Hz]. */
+  _rush([at, length, volume, from, to]) {
+    const { ctx } = this;
+    const start = ctx.currentTime + at;
+    const frames = Math.floor(ctx.sampleRate * length);
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(from, start);
+    filter.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + length * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.onended = () => [source, filter, gain].forEach((node) => node.disconnect());
+    source.start(start);
+  }
+
+  /** The sound of each design's entrance. */
+  entrance(id) {
+    if (this.muted) return;
+    this._init();
+    if (!this.ctx) return;
+    this.ctx.resume().catch(() => {});
+    const { notes = [], rushes = [] } = ENTRANCES[id] ?? ENTRANCES.original;
+    notes.forEach((note) => this._note(note));
+    rushes.forEach((rush) => this._rush(rush));
+  }
 }
+
+const chord = (at, list, length, volume, type) => list.map((f, i) => [at + i * 0.05, f, length, volume, type]);
+const ENTRANCES = {
+  original: { notes: [[0, 90, 1.3, 0.12, "sawtooth", 520], ...chord(1.25, [392, 494, 587, 784], 0.9, 0.05)], rushes: [[0, 1.6, 0.12, 200, 3200]] },
+  garud: { notes: [[0.9, 70, 0.5, 0.22, "sine", 45], ...chord(1.2, [294, 440, 588, 740], 1.6, 0.06, "triangle")], rushes: [[0, 0.9, 0.1, 160, 420]] },
+  yantra: { notes: [[0.62, 120, 0.22, 0.2, "square", 50], [1.1, 900, 0.05, 0.05, "square"], [1.2, 900, 0.05, 0.05, "square"], [1.3, 1200, 0.08, 0.05, "square"]], rushes: [[0, 0.7, 0.14, 300, 900], [1.4, 0.9, 0.14, 1400, 240]] },
+  rail: { notes: [[0, 370, 0.5, 0.07, "sawtooth", 350], [0, 466, 0.5, 0.06, "sawtooth", 440], ...[0.5, 0.62, 0.95, 1.07, 1.4, 1.52].map((at) => [at, 95, 0.09, 0.16, "triangle", 60])], rushes: [[0, 1.9, 0.2, 500, 260]] },
+  circuit: { notes: [60, 90, 120, 180].map((f, i) => [i * 0.2, f * 2, 0.3, 0.05, "square", f * 4]).concat([[1.1, 1318, 0.5, 0.06], [1.2, 1976, 0.6, 0.05]]) },
+  eagle: { rushes: [[0, 1.3, 0.2, 300, 900], [1.1, 1.3, 0.2, 900, 240]], notes: chord(1.2, [330, 415, 494], 1, 0.04) },
+  phoenix: { rushes: [[0, 1.4, 0.24, 180, 900], [1.1, 1, 0.16, 1600, 400]], notes: [[0.2, 60, 1, 0.14, "sawtooth", 160]] },
+  origami: { rushes: [0, 0.15, 0.3, 0.45, 0.6, 1.4, 1.55, 1.7].map((at) => [at, 0.12, 0.12, 2400, 5200]), notes: chord(1.1, [523, 659, 784], 0.5, 0.05, "triangle") },
+  pop: { notes: [[0, 180, 0.16, 0.14, "triangle", 520], [0.16, 240, 0.16, 0.14, "triangle", 700], [0.45, 130, 0.3, 0.2, "square", 60], ...chord(0.9, [523, 659, 784, 1046], 0.3, 0.06, "square")] },
+  truck: { notes: [0, 0.26, 0.52].map((at) => [at, 1100, 0.14, 0.05, "square"]).concat([[0.95, 311, 0.55, 0.08, "sawtooth"], [0.95, 392, 0.55, 0.08, "sawtooth"], [1.5, 70, 1.1, 0.12, "sawtooth", 130]]) },
+  sea: { rushes: [[0, 1.2, 0.2, 900, 220]], notes: [0.5, 0.64, 0.82, 1.0, 1.2, 1.45, 1.7].map((at, i) => [at, 300 + i * 70, 0.12, 0.07, "sine", 700 + i * 110]) },
+  arcade: { notes: [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((at, i) => [at, 130 + (i % 3) * 40, 0.07, 0.06, "square"]).concat([523, 659, 784, 1046].map((f, i) => [0.95 + i * 0.09, f, 0.14, 0.06, "square"])) },
+  cinema: { notes: [0.5, 0.95, 1.4].map((at) => [at, 880, 0.12, 0.06]).concat(chord(2, [262, 330, 392, 523], 1.4, 0.06, "triangle")), rushes: [[0, 0.9, 0.08, 260, 160], [2, 1.3, 0.08, 160, 300]] },
+};
 
 export const soundFX = new SoundEffectsManager();

@@ -12,6 +12,9 @@ export function mountDestinationHero(root, destination, controller) {
     (destination === "home" || destination === "contact") &&
     Boolean(hero && config);
 
+  // Inner pages of Home and Contact have no orb stage, so the orb stays behind.
+  controller.threeScene.liquidBlob.hasStage = isHeroRoute;
+
   if (isHeroRoute) {
     hero.classList.add("destination-hero");
     hero.dataset.destinationHero = destination;

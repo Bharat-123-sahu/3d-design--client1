@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { characterConfig } from "../data/experienceConfig.js";
 import { destinationOrder, navigationNodes } from "../data/navigationData.js";
 import { NAV_STATE } from "../core/CharacterNavigationManager.js";
+import { guideState } from "../data/guides.js";
 
 export class CharacterNavigation {
   constructor(manager, router) {
@@ -12,28 +13,33 @@ export class CharacterNavigation {
     const options = { signal: this.events.signal };
     this.root = document.createElement("aside");
     this.root.className = "character-nav";
-    this.root.setAttribute("aria-label", `${characterConfig.name}, your guide`);
+    this.root.setAttribute("aria-label", "Explore the site");
     this.root.innerHTML = `
-      <nav id="character-destinations" class="character-nav__destinations" aria-label="Explore with ${characterConfig.name}" hidden>
+      <nav id="character-destinations" class="character-nav__destinations" aria-label="All pages" hidden>
         <p>Where to next?</p>
         <div class="character-nav__orbit">${destinationOrder.map((id, index) => {
           const node = navigationNodes[id];
           return `<a href="${node.route}" data-route data-destination="${id}" style="--order:${index}"><span>${String(index + 1).padStart(2, "0")}</span>${node.label}</a>`;
         }).join("")}</div>
-        <button type="button" class="character-nav__close" aria-label="Close destinations">Close ×</button>
+        <div class="character-nav__foot">
+          <button type="button" class="character-nav__map">Open 3D map</button>
+          <button type="button" class="character-nav__close" aria-label="Close destinations">Close ×</button>
+        </div>
       </nav>
-      <button type="button" class="character-nav__trigger" aria-controls="character-destinations" aria-expanded="false" aria-label="Explore with ${characterConfig.name}. Open destinations.">
+      <button type="button" class="character-nav__trigger" aria-controls="character-destinations" aria-expanded="false">
         <span class="character-nav__viewport" aria-hidden="true"></span>
-        <span class="character-nav__caption">Explore with ${characterConfig.name} <span aria-hidden="true">↗</span></span>
+        <span class="character-nav__caption"><span data-guide-label></span> <span aria-hidden="true">↗</span></span>
       </button>
       <span class="sr-only" role="status" aria-live="polite"></span>`;
-    document.body.append(this.root);
+    this.mapBar = document.createElement("div");
+    this.mapBar.className = "map-bar";
+    this.mapBar.innerHTML = `<p>Tap any place to go there</p><button type="button">Close map</button>`;
+    document.body.append(this.root, this.mapBar);
     this.viewport = this.root.querySelector(".character-nav__viewport");
     this.trigger = this.root.querySelector(".character-nav__trigger");
     this.panel = this.root.querySelector("nav");
     this.links = [...this.panel.querySelectorAll("a")];
     this.status = this.root.querySelector('[role="status"]');
-    this.status.textContent = "Pip is waiting. Choose a destination to begin.";
     this.trigger.addEventListener("click", () => {
       if (this.openedByHover && this.opened) { this.openedByHover = false; this.links[0].focus(); }
       else this.opened ? this.close() : this.open();
@@ -58,6 +64,32 @@ export class CharacterNavigation {
       if (this.busy) { event.preventDefault(); event.stopPropagation(); }
       this.close();
     }, options);
+    const label = this.root.querySelector("[data-guide-label]");
+    const dress = () => {
+      const alone = guideState.id === "none";
+      this.root.classList.toggle("is-alone", alone);
+      label.innerHTML = alone ? "Explore" : `<span class="character-nav__with">Explore with </span>${guideState.name}`;
+    };
+    dress();
+    window.addEventListener("guideChanged", dress, options);
+
+    // On a phone the guide would stand on the words being read, so it ducks
+    // behind its button on the way down and pops back up on the way up.
+    const phone = matchMedia("(max-width: 700px)");
+    let lastY = window.scrollY;
+    const tuck = (tucked) => document.documentElement.classList.toggle("is-guide-tucked", tucked);
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      if (!phone.matches || y < 80) tuck(false);
+      else if (Math.abs(y - lastY) > 6) tuck(y > lastY && !this.opened);
+      else return;
+      lastY = y;
+    }, { ...options, passive: true });
+    this.root.querySelector(".character-nav__map").addEventListener("click", () => { this.close(); router.openMap(); }, options);
+    this.mapBar.querySelector("button").addEventListener("click", () => router.closeMap(), options);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.documentElement.dataset.appState === "world" && !this.opened) router.closeMap();
+    }, options);
     window.addEventListener("routeTransition", event => this.setBusy(event.detail.busy), options);
     window.addEventListener("routeChanged", event => {
       const node = navigationNodes[event.detail.scene];
@@ -65,7 +97,7 @@ export class CharacterNavigation {
         if (link.dataset.destination === node?.id) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       });
-      this.status.textContent = node ? `Arrived at ${node.label.toLowerCase()}. Pip is ready to explore.` : "Pip is ready to explore.";
+      this.status.textContent = node ? `${node.label.toLowerCase()} page opened.` : "";
     }, options);
     this.links.forEach(link => {
       link.addEventListener("pointermove", event => {
@@ -83,7 +115,7 @@ export class CharacterNavigation {
     const sphere = new THREE.Sphere();
     const point = new THREE.Vector3();
     const hitsCharacter = event => {
-      if (document.documentElement.dataset.appState !== "world" || this.busy) return false;
+      if (document.documentElement.dataset.appState !== "world" || this.busy || guideState.id === "none") return false;
       const bounds = threeScene.container.getBoundingClientRect();
       pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1);
       raycaster.setFromCamera(pointer, threeScene.camera);
@@ -98,10 +130,7 @@ export class CharacterNavigation {
       if (!hitsCharacter(event)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      this.open();
-    }, options);
-    threeScene.container.addEventListener("pointermove", event => {
-      if (event.pointerType === "mouse" && hitsCharacter(event)) this.open(false);
+      window.dispatchEvent(new CustomEvent("pipClicked"));
     }, options);
   }
 
@@ -131,7 +160,7 @@ export class CharacterNavigation {
     this.busy = busy;
     this.root.classList.toggle("is-traveling", busy);
     this.trigger.setAttribute("aria-disabled", String(busy));
-    if (busy) { this.close(); this.status.textContent = "Pip is on the way."; }
+    if (busy) { this.close(); }
   }
-  destroy() { this.events.abort(); this.reveal?.kill(); gsap.killTweensOf(this.links); this.root.remove(); }
+  destroy() { this.events.abort(); this.reveal?.kill(); gsap.killTweensOf(this.links); this.root.remove(); this.mapBar.remove(); }
 }

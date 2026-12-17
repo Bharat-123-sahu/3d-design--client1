@@ -15,6 +15,7 @@ export function initWorkFilter() {
       gsap.killTweensOf(card);
       gsap.set(card, {display:show ? "flex" : "none", autoAlpha:show ? 1 : 0, scale:1, y:0, filter:"none"});
     });
+    document.querySelector(".js-work-grid")?.classList.toggle("is-filtered", button.dataset.filter !== "all");
     ScrollTrigger.refresh();
   }, {signal:abort.signal}));
   trackDisposer(() => abort.abort());

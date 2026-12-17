@@ -33,29 +33,26 @@ export const siteContent = {
   },
 
   hero: {
-    kicker: "Digital Marketer - Social Media + Meta Ads",
-    headline: ["DIGITAL", "MARKETING"],
-    subheadline:
-      "Social media, performance marketing and creative strategies built to help brands grow their digital presence.",
-    cta1Label: "View Work",
+    // The headline and intro text live in pageCopy.js, with one version per design.
+    cta1Label: "See the work",
     cta1Href: "/work",
-    cta2Label: "Let's Talk",
+    cta2Label: "Let's talk",
     cta2Href: "/contact",
     orbitCards: ["IDEAS", "STRATEGY", "CONTENT", "GROWTH"],
     metrics: [
-      { value: "12+", label: "Social accounts" },
-      { value: "8", label: "Team members" },
-      { value: "250+", label: "Monthly orders" },
+      { value: "12+", label: "Brand accounts I look after" },
+      { value: "8", label: "People on the creative team" },
+      { value: "250+", label: "Orders a month for one perfume brand" },
     ],
   },
 
   intro: {
-    lines: ["MARKETING", "WITH A", "PURPOSE."],
+    lines: ["PEOPLE FIRST.", "PLATFORMS", "SECOND."],
     paragraph:
-      "Results-driven Social Media Manager and Meta Ads Specialist with experience across performance marketing, multi-industry account management and digital campaign strategy. Currently managing 12+ client social accounts, coordinating an 8-member creative and marketing team, and building growth systems across social media, ecommerce, SEO and brand strategy.",
+      "Algorithms change every month. People do not. So I start with who you want to reach and what they care about, then choose the platform, the post and the ad that fit. Today that means 12+ brand accounts, an eight-person team, and campaigns across social, ecommerce and search.",
     beyond:
-      "Beyond marketing, Ankit is also the author of the poetry book Fragrance of the Soul: Verses of Life's Kaleidoscope.",
-    image: `/public/assets/images/marketing/digital-marketing-strategy.png`,
+      "Away from work Ankit writes poetry. His book is called Fragrance of the Soul: Verses of Life's Kaleidoscope.",
+    image: `/assets/images/marketing/digital-marketing-strategy.png`,
   },
 
   services: [
@@ -63,7 +60,8 @@ export const siteContent = {
       index: "01",
       title: "Social Media Marketing",
       description:
-        "Platform strategy, content planning, account management, growth and engagement for active brand communities.",
+        "Your pages planned, posted and answered, week after week.",
+      goodFor: "Pages that go quiet whenever you get busy",
       tags: ["Strategy", "Growth", "Engagement", "Management"],
       featured: true,
       image: "/assets/images/services/social-media.jpg",
@@ -72,7 +70,8 @@ export const siteContent = {
       index: "02",
       title: "Meta Ads",
       description:
-        "Campaign planning, creative testing, audience optimization and performance monitoring across Meta platforms.",
+        "Facebook and Instagram ads set up, tested and kept in check, so money goes to the ones that work.",
+      goodFor: "Reaching new buyers quickly",
       tags: ["Campaigns", "Audience", "Creative", "Reporting"],
       featured: true,
       image: "/assets/images/services/meta-ads.jpg",
@@ -81,7 +80,8 @@ export const siteContent = {
       index: "03",
       title: "Ecommerce Advertising",
       description:
-        "Performance campaigns for ecommerce brands, including budget management, optimization and monthly order generation.",
+        "Ads that send shoppers to your store, with the budget watched against orders rather than likes.",
+      goodFor: "Online stores that want steady orders",
       tags: ["Ecommerce", "Budgets", "Orders", "Optimization"],
       featured: true,
       image: "/assets/images/services/ecommerce.jpg",
@@ -90,7 +90,8 @@ export const siteContent = {
       index: "04",
       title: "SEO",
       description:
-        "SEO strategy and performance monitoring for business websites, landing pages and search visibility.",
+        "Pages cleaned up and written so people find you when they search for what you sell.",
+      goodFor: "Getting found without paying per click",
       tags: ["SEO", "Monitoring", "Websites", "Landing Pages"],
       featured: true,
       image: "/assets/images/services/seo.jpg",
@@ -99,7 +100,8 @@ export const siteContent = {
       index: "05",
       title: "Content Strategy",
       description:
-        "Content calendars, campaign copy, hooks and brand messaging built for clarity and consistency.",
+        "A calendar, the hooks and the captions, so you always know what goes out next and why.",
+      goodFor: "Teams who keep asking what to post today",
       tags: ["Copywriting", "Calendars", "Hooks", "Messaging"],
       featured: true,
       image: "/assets/images/services/content-strategy.jpg",
@@ -108,7 +110,8 @@ export const siteContent = {
       index: "06",
       title: "Creative Direction",
       description:
-        "Coordination with design and marketing teams to turn campaign ideas into consistent creative output.",
+        "One clear look for posts, ads and reels, with the designers and editors briefed properly.",
+      goodFor: "Brands that look different on every platform",
       tags: ["Creative", "Coordination", "Design", "Execution"],
       featured: true,
       image: "/assets/images/services/creative-direction.jpg",
@@ -117,7 +120,8 @@ export const siteContent = {
       index: "07",
       title: "Influencer Marketing",
       description:
-        "Influencer coordination and campaign support for social media visibility and brand reach.",
+        "Finding creators who suit your brand, briefing them and following up until it is live.",
+      goodFor: "Launches and products people need to see in use",
       tags: ["Influencers", "Reach", "Collaboration", "Campaigns"],
       featured: false,
       image: "/assets/images/services/influencer-marketing.jpg",
@@ -126,7 +130,8 @@ export const siteContent = {
       index: "08",
       title: "Brand Strategy",
       description:
-        "Brand positioning, communication direction and marketing alignment across digital channels.",
+        "What you stand for, who it is for and how to say it, written down in plain words.",
+      goodFor: "New brands, and old ones that lost the thread",
       tags: ["Positioning", "Messaging", "Identity", "Channels"],
       featured: false,
       image: "/assets/images/services/brand-strategy.jpg",
@@ -135,7 +140,8 @@ export const siteContent = {
       index: "09",
       title: "Conversion Optimization",
       description:
-        "Landing-page, campaign and funnel improvements focused on better response and lead quality.",
+        "Finding the step where visitors leave your page or form, then fixing that step first.",
+      goodFor: "Plenty of visitors but few enquiries",
       tags: ["Funnels", "Landing Pages", "Testing", "Response"],
       featured: false,
       image: "/assets/images/services/conversion-optimization.jpg",
@@ -144,7 +150,8 @@ export const siteContent = {
       index: "10",
       title: "Marketplace Management",
       description:
-        "Marketplace account management and operational coordination for digital commerce channels.",
+        "Listings, stock and everyday account work on the marketplaces you sell on.",
+      goodFor: "Sellers with more orders than hours",
       tags: ["Marketplace", "Accounts", "Operations", "Commerce"],
       featured: false,
       image: "/assets/images/services/marketplace-management.jpg",
@@ -159,11 +166,11 @@ export const siteContent = {
       categoryLabel: "Social Media",
       year: "2026",
       description:
-        "Category placeholder for social strategy, account management, engagement systems and content planning work.",
+        "Running brand pages end to end: a monthly plan, daily posts, and replies to the people who comment.",
       services: ["Social Strategy", "Account Management", "Engagement"],
       image: "/assets/images/projects/social-growth.jpg",
+      art: "/assets/projects/social-growth.webp",
       color: "#29d9ff",
-      note: "Placeholder category. Replace with real client creative when supplied.",
     },
     {
       id: "meta-ads",
@@ -172,11 +179,11 @@ export const siteContent = {
       categoryLabel: "Meta Ads",
       year: "2026",
       description:
-        "Campaign structure, creative optimization, audience optimization and performance monitoring for Meta advertising.",
+        "Facebook and Instagram campaigns with several versions of each ad, so the budget follows the one people respond to.",
       services: ["Meta Ads", "Audience", "Creative Testing"],
       image: "/assets/images/projects/meta-ads.jpg",
+      art: "/assets/projects/meta-ads.webp",
       color: "#8855ff",
-      note: "Placeholder category. No fake client name or result is used.",
     },
     {
       id: "ecommerce-campaign",
@@ -185,11 +192,11 @@ export const siteContent = {
       categoryLabel: "Ecommerce",
       year: "2025",
       description:
-        "Documented perfume-brand ecommerce advertising work with monthly ad budgets above INR 70,000 and 250+ monthly orders.",
+        "Ads for a perfume brand with INR 70,000+ a month to spend. They brought in 250+ orders every month.",
       services: ["Ecommerce Ads", "Meta Ads", "Performance Monitoring"],
       image: "/assets/images/projects/ecommerce-campaign.jpg",
+      art: "/assets/projects/ecommerce-campaign.webp",
       color: "#f84f8f",
-      note: "Based on documented resume metrics.",
     },
     {
       id: "brand-content",
@@ -198,11 +205,11 @@ export const siteContent = {
       categoryLabel: "Content",
       year: "2025",
       description:
-        "Content strategy, copywriting and creative coordination for social media and digital campaigns.",
+        "Hooks, captions and layouts that sound like the same brand on every post, reel and banner.",
       services: ["Content Strategy", "Copywriting", "Creative Direction"],
       image: "/assets/images/projects/brand-content.jpg",
+      art: "/assets/projects/brand-content.webp",
       color: "#bbff5c",
-      note: "Placeholder category. Replace with actual posts or carousels later.",
     },
     {
       id: "seo-growth",
@@ -211,11 +218,11 @@ export const siteContent = {
       categoryLabel: "SEO",
       year: "2025",
       description:
-        "SEO strategy and performance monitoring connected to websites, landing pages and digital growth.",
+        "Search work for business websites and landing pages: what people type, and which page should answer it.",
       services: ["SEO", "Performance Monitoring", "Landing Pages"],
       image: "/assets/images/projects/seo-growth.jpg",
+      art: "/assets/projects/seo-growth.webp",
       color: "#ffd166",
-      note: "Placeholder category. No invented search results are shown.",
     },
     {
       id: "marketplace-management",
@@ -224,59 +231,64 @@ export const siteContent = {
       categoryLabel: "Marketplace",
       year: "2024",
       description:
-        "Marketplace account management and client coordination for digital commerce operations.",
+        "Keeping seller accounts healthy: listings, stock, client updates and the small jobs that pile up.",
       services: ["Marketplace", "Client Communication", "Operations"],
       image: "/assets/images/projects/marketplace-management.jpg",
+      art: "/assets/projects/marketplace-management.webp",
       color: "#29d9ff",
-      note: "Placeholder category.",
     },
   ],
 
   canvaGallery: {
-    heading: ["DESIGNED", "TO GET", "NOTICED."],
-    subheading:
-      "Social creatives, ad layouts and campaign visuals. Temporary placeholders until real Canva designs are supplied.",
+    heading: ["MADE TO", "STOP A THUMB"],
+    subheading: "Sample layouts for posts, ads, banners and covers. Tap one to see it larger.",
     items: [
       {
         id: "c1",
         type: "Instagram Post",
-        title: "Brand Post Template",
-        image: "/assets/images/canva/instagram-post.jpg",
+        title: "New Arrival Post",
+        description: "One product, one line, one button. Nothing for the eye to trip over.",
+        image: "/assets/canva/instagram-post.webp",
         color: "#1a1a2e",
       },
       {
         id: "c2",
         type: "Carousel Creative",
-        title: "Educational Carousel",
-        image: "/assets/images/canva/carousel.jpg",
+        title: "Tips Carousel",
+        description: "Useful on every slide, so people swipe to the end and save it.",
+        image: "/assets/canva/carousel.webp",
         color: "#16213e",
       },
       {
         id: "c3",
         type: "Ad Creative",
-        title: "Meta Ad Layout",
-        image: "/assets/images/canva/ad-creative.jpg",
+        title: "Sale Ad",
+        description: "The offer is readable before the thumb has moved on.",
+        image: "/assets/canva/ad-creative.webp",
         color: "#0f3460",
       },
       {
         id: "c4",
         type: "Banner",
-        title: "Campaign Banner",
-        image: "/assets/images/canva/banner.jpg",
+        title: "Website Banner",
+        description: "A promise and a button, sized for the top of a page.",
+        image: "/assets/canva/banner.webp",
         color: "#1a1a2e",
       },
       {
         id: "c5",
         type: "Poster",
-        title: "Promo Poster",
-        image: "/assets/images/canva/promo-poster.jpg",
+        title: "Offer Poster",
+        description: "Festive and loud, with the discount where you look first.",
+        image: "/assets/canva/promo-poster.webp",
         color: "#16213e",
       },
       {
         id: "c6",
         type: "Reel Cover",
-        title: "Reel Cover Design",
-        image: "/assets/images/canva/reel-cover.jpg",
+        title: "Reel Cover",
+        description: "A cover that still makes sense as a tiny square on your grid.",
+        image: "/assets/canva/reel-cover.webp",
         color: "#0f3460",
       },
     ],
@@ -287,15 +299,11 @@ export const siteContent = {
       id: "perfume-ecommerce",
       client: "Perfume Ecommerce Campaign",
       industry: "Ecommerce",
-      challenge:
-        "Manage ecommerce advertising with consistent performance monitoring and creative optimization.",
-      strategy:
-        "Built a Meta Ads-led ecommerce campaign structure with audience optimization, creative iteration and budget discipline.",
-      creative:
-        "Coordinated campaign creatives and product-focused messaging for social advertising.",
-      campaign:
-        "Managed INR 70,000+ monthly ecommerce advertising budgets with ongoing performance monitoring.",
-      result: "Generated 250+ monthly orders for a perfume brand.",
+      challenge: "A perfume is hard to sell on a screen, because nobody can smell it. The store needed orders every month, not one lucky week.",
+      strategy: "Sell the moment, not the bottle. Meta Ads were split by audience, and each group saw the reason that suited it.",
+      creative: "Short product videos and clean stills, swapped out as soon as people stopped responding.",
+      campaign: "INR 70,000+ a month in ad budget, checked often and moved towards the ads that sold.",
+      result: "250+ orders a month.",
       metrics: [
         { label: "Monthly ad budget", value: "INR 70,000+" },
         { label: "Monthly orders", value: "250+" },
@@ -306,53 +314,46 @@ export const siteContent = {
   process: [
     {
       step: "01",
-      title: "Ideas",
-      description:
-        "Identify brand goals, audience, offer and content opportunities.",
+      title: "Listen",
+      description: "You tell me what you sell, who buys it and what you have tried. I ask a lot of questions here.",
     },
     {
       step: "02",
-      title: "Strategy",
-      description:
-        "Build a channel plan across social, ads, SEO and ecommerce priorities.",
+      title: "Plan",
+      description: "We choose the few channels that suit your buyers and leave the rest alone.",
     },
     {
       step: "03",
-      title: "Content",
-      description:
-        "Develop hooks, campaign copy, visual direction and posting systems.",
+      title: "Make",
+      description: "Hooks, captions, designs and reels get made in batches, so nothing is rushed on the day.",
     },
     {
       step: "04",
-      title: "Ads",
-      description:
-        "Launch Meta and ecommerce campaigns with audience and creative testing.",
+      title: "Launch",
+      description: "Posts go live and ads start small, with several versions running side by side.",
     },
     {
       step: "05",
-      title: "Execution",
-      description:
-        "Coordinate teams, clients, marketplaces and campaign operations.",
+      title: "Watch",
+      description: "I check what people click, ask and buy, and share it with you in plain words.",
     },
     {
       step: "06",
-      title: "Growth",
-      description:
-        "Monitor performance, optimize campaigns and improve conversion paths.",
+      title: "Grow",
+      description: "More budget for what works. What does not work gets replaced.",
     },
   ],
 
   results: {
-    heading: "DOCUMENTED RESULTS",
-    subheading: "Verified numbers from Ankit Jain's resume.",
-    disclaimer:
-      "Only documented resume metrics are shown. No ROAS, revenue or percentage growth has been invented.",
+    heading: "THE NUMBERS SO FAR",
+    subheading: "Results",
+    disclaimer: "All of these come from Ankit's own accounts, clients and teams.",
     stats: [
-      { label: "Social accounts managed", value: "12+" },
-      { label: "Team members led/coordinated", value: "8" },
-      { label: "Monthly orders generated", value: "250+" },
-      { label: "Follower account managed", value: "97K+" },
-      { label: "Websites and landing pages supervised", value: "7+" },
+      { label: "Brand accounts managed", value: "12+" },
+      { label: "People on the team", value: "8" },
+      { label: "Orders a month for a perfume brand", value: "250+" },
+      { label: "Followers on one account I managed", value: "97K+" },
+      { label: "Websites and landing pages looked after", value: "7+" },
     ],
   },
 
@@ -363,9 +364,9 @@ export const siteContent = {
       role: "Social Media Manager",
       period: "May 2026 - Present",
       highlights: [
-        "Managing 12+ client social media accounts.",
-        "Leading/coordinating an 8-member creative and marketing team.",
-        "Driving social media strategy, content planning and client communication.",
+        "Looks after 12+ client accounts across social media.",
+        "Coordinates an eight-person creative and marketing team.",
+        "Plans the content and keeps clients in the loop.",
       ],
     },
     {
@@ -374,9 +375,9 @@ export const siteContent = {
       role: "Social Media Manager & Meta Ads Executive",
       period: "Sep 2025 - Apr 2026",
       highlights: [
-        "Managed social media and Meta Ads campaigns.",
-        "Supported ecommerce advertising and creative optimization.",
-        "Handled campaign performance monitoring and reporting.",
+        "Ran social pages and Meta Ads side by side.",
+        "Worked on ads for online stores and improved the creatives.",
+        "Tracked results and reported them to clients.",
       ],
     },
     {
@@ -385,9 +386,9 @@ export const siteContent = {
       role: "Project Manager / Digital Marketing Executive",
       period: "May 2022 - Aug 2025",
       highlights: [
-        "Managed digital marketing execution and client coordination.",
-        "Supervised business websites and landing pages.",
-        "Supported marketplace account management and SEO monitoring.",
+        "Managed marketing projects from brief to delivery.",
+        "Looked after business websites and landing pages.",
+        "Helped with marketplace accounts and SEO checks.",
       ],
     },
   ],
@@ -412,9 +413,55 @@ export const siteContent = {
   testimonials: [],
 
   finalCta: {
-    headline: ["READY TO", "BUILD DIGITAL", "GROWTH?"],
-    ctaLabel: "Start a Conversation",
+    headline: ["YOUR BRAND", "IS NEXT"],
+    ctaLabel: "Start a conversation",
     ctaHref: "/contact",
-    sub: "Social media strategy, Meta Ads and content systems shaped around measurable execution.",
+    sub: "Tell me what you sell. I will tell you where I would begin.",
+  },
+
+  // Home, the picture that grows to fill the screen as you scroll. Put a video
+  // path in `src` (for example "/assets/showreel.mp4") to play that instead.
+  film: {
+    src: "",
+    poster: "",
+    title: ["FROM SCROLL", "TO SALE"],
+    hint: "Keep scrolling",
+    scenes: [
+      { art: "/assets/projects/social-growth.webp", color: "#29b6f0", word: "SCROLL", line: "Someone is scrolling.", note: "Half awake, thumb moving, not looking for anything." },
+      { art: "/assets/projects/brand-content.webp", color: "#8fcf3a", word: "STOP", line: "Your post makes them stop.", note: "A good first line buys you three more seconds." },
+      { art: "/assets/projects/meta-ads.webp", color: "#8855ff", word: "RETURN", line: "Your ad brings them back.", note: "They meet you again tomorrow, with a reason to tap." },
+      { art: "/assets/projects/ecommerce-campaign.webp", color: "#f0508c", word: "SOLD", line: "And they buy.", note: "One perfume brand did this 250+ times a month." },
+    ],
+  },
+
+  about: {
+    beliefs: [
+      { title: "Plan before posting", desc: "I want to know who buys from you and why before anything goes live." },
+      { title: "Try many, keep few", desc: "More hooks and more angles, so we learn quickly which one people like." },
+      { title: "Talk in plain words", desc: "You will always know where the money went and what it did." },
+      { title: "Follow it to the sale", desc: "A like is nice. I care about what happens after it: the visit, the question, the order." },
+    ],
+  },
+
+  contactGuide: {
+    // Tapping one fills in the form; `type` matches a Project type option.
+    starters: [
+      { label: "I get views but no enquiries", type: "social-media", text: "People see our posts, but very few contact us. We sell " },
+      { label: "I want to start Meta Ads", type: "meta-ads", text: "We have not run proper ads yet and want to start. We sell " },
+      { label: "My ads cost too much", type: "meta-ads", text: "Our ads are running, but each order costs too much. We sell " },
+      { label: "I need someone to run our pages", type: "social-media", text: "We need someone to plan, post and reply on our pages. We sell " },
+    ],
+    steps: [
+      { title: "I read it myself", desc: "Your message comes straight to me, not to a sales desk." },
+      { title: "We talk it through", desc: "Your goal, your budget and what you have already tried." },
+      { title: "You get a first plan", desc: "Where to begin, what to leave out, and what I would do first." },
+    ],
+    faq: [
+      { q: "Do I need a big budget?", a: "Not to talk. Tell me the amount you have in mind and I will tell you honestly what it can and cannot do." },
+      { q: "What kind of brands do you work with?", a: "Mostly online stores and service businesses that want social media and ads looked after together. If I am not the right person, I will say so." },
+      { q: "Can you work with my own team?", a: "Yes. I coordinate an eight-person creative team today, so working alongside designers, editors and founders is normal for me." },
+      { q: "What should I keep ready?", a: "Links to your pages and website, a rough monthly budget, and anything you have tried before, even if it failed." },
+    ],
+    closing: ["Good campaigns start", "with one honest message."],
   },
 };

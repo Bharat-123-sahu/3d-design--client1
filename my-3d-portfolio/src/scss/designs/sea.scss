@@ -1,0 +1,138 @@
+// Samudra: deep water, coral and glass. Everything round, nothing with a hard edge.
+:root[data-design="sea"] {
+  --page-bg: #032a42;
+  --surface: #063a57;
+  --surface-strong: #0b4c6e;
+  --ink: #eafffb;
+  --muted: #a6d0d9;
+  --line: rgb(125 245 224 / 0.26);
+  --cyan: #ff8a6b;
+  --cyan-rgb: 255 138 107;
+  --rose: #ffc49a;
+  --lime: #7df5e0;
+  --purple: #4fb8ff;
+  --on-accent: #2a0b04;
+  --radius: 26px;
+  --foam: #7df5e0;
+  --display: "Caprasimo", "Georgia", serif;
+  --display-weight: 400;
+  --display-track: -0.015em;
+  --display-lead: 1;
+  --body: "Figtree", "Segoe UI", sans-serif;
+  --hero-size: clamp(2.8rem, 6.2vw, 6.2rem);
+  --sub-size: clamp(2.4rem, 4.8vw, 4.8rem);
+  --film-rim: #7df5e0;
+  --film-rim-2: #ff8a6b;
+  --film-rim-width: 7px;
+  --echo: #7df5e0;
+  --art-pattern: radial-gradient(circle at 22% 78%, transparent 0 1em, rgb(255 255 255 / 0.5) 1.05em 1.16em, transparent 1.2em), radial-gradient(circle at 78% 22%, transparent 0 1.7em, rgb(255 255 255 / 0.42) 1.75em 1.88em, transparent 1.92em), radial-gradient(circle at 88% 70%, transparent 0 0.6em, rgb(255 255 255 / 0.5) 0.65em 0.74em, transparent 0.78em), linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 55%);
+  --foil: radial-gradient(ellipse 60% 26% at var(--mx, 50%) var(--my, 50%), rgb(190 255 244 / 0.85), transparent 70%), repeating-radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent 0 26px, rgb(190 255 244 / 0.4) 28px 30px, transparent 34px 52px);
+  --foil-blend: screen;
+  --foil-strength: 0.55;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6Q15 0 30 6T60 6T90 6T120 6V12H0Z'/%3E%3C/svg%3E");
+
+  main :where(h1, h2, h3) { text-transform: none !important; }
+  .navbar__inner { border: 1px solid var(--line); border-radius: 999px; padding-inline: 26px 10px; }
+  .navbar__logo { font-size: 1.15rem; letter-spacing: 0; }
+  .navbar__link { font-size: 0.98rem; letter-spacing: 0; font-weight: 600; text-transform: none; &::after { display: none; } &.is-active { color: var(--on-accent); } }
+  .navbar__active-pill { border: 0; border-radius: 999px; background: var(--cyan); }
+  .section-label { color: var(--foam); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .btn { border-radius: 999px; }
+  .destination-hero + .destination-introduction {
+    .hero__kicker { color: var(--foam); }
+    .hero__tagline { max-width: 27em; }
+  }
+
+  // Cards are panes of water with a slow swell inside; the level rises on hover.
+  .stat-card, .case-block, .testimonial-card, .credential-card, .capability-card, .metric-ribbon__item, .value-card, .info-block, .door-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .stat-card, .metric-ribbon__item, .capability-card { isolation: isolate; overflow: hidden; }
+  .stat-card::before, .metric-ribbon__item::before, .capability-card::before {
+    position: absolute;
+    z-index: -1;
+    inset: 62% -60% -4px 0;
+    background: color-mix(in srgb, var(--foam) 22%, transparent);
+    mask: var(--wave) 0 0 / 240px 18px repeat-x, linear-gradient(#000 0 0) 0 17px / 100% 100% no-repeat;
+    animation: sea-swell 7s linear infinite;
+    transition: inset 700ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    content: "";
+  }
+  .stat-card:hover::before, .metric-ribbon__item:hover::before, .capability-card:hover::before { inset: 14% -60% -4px 0; }
+  .stat-card__value, .metric-ribbon__value { color: var(--cyan); font-size: clamp(2.8rem, 5vw, 4.6rem); }
+  .stats-grid > :nth-child(even) .stat-card__value { color: var(--foam); }
+  .stat-card__label, .credential-card__label, .case-journey__label { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+
+  // Project: seen through a porthole.
+  .work-grid { gap: 40px 34px; @media (min-width: 960px) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; .project-card { grid-column: auto !important; } &:not(.is-filtered) .project-card:nth-child(3n + 2) { margin: 56px 0 -56px; } &:not(.is-filtered) { padding-bottom: 56px; } } }
+  .work-card.project-card {
+    --port: clamp(220px, 21vw, 290px);
+    align-items: center;
+    padding: 26px 0 0;
+    border: 1px solid color-mix(in srgb, var(--pc) 45%, var(--line));
+    border-radius: 160px 160px 34px 34px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 30%, var(--surface)), var(--surface) 60%) !important;
+    text-align: center;
+    .project-art__corners { display: none; }
+    .work-card__image { width: var(--port); height: var(--port); border-radius: 50%; }
+    // Brass rim with eight bolts, and light on the glass.
+    .project-art__bg { box-shadow: inset 0 0 0 4px rgb(60 24 0 / 0.35); }
+    .work-card__image::before { position: absolute; z-index: 0; inset: -15px; border-radius: 50%; background: conic-gradient(from 20deg, #ffe6ad, #b9752c, #ffdf9c, #95571c, #ffe6ad, #b9752c, #ffe6ad); mask: radial-gradient(closest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); content: ""; }
+    .work-card__image::after { position: absolute; z-index: 0; inset: -15px; border-radius: 50%; background: radial-gradient(circle, #5a3110 2.6px, transparent 3.2px) 50% 3.5px / 8px 8px no-repeat, radial-gradient(circle, #5a3110 2.6px, transparent 3.2px) 50% calc(100% - 3.5px) / 8px 8px no-repeat, radial-gradient(circle, #5a3110 2.6px, transparent 3.2px) 3.5px 50% / 8px 8px no-repeat, radial-gradient(circle, #5a3110 2.6px, transparent 3.2px) calc(100% - 3.5px) 50% / 8px 8px no-repeat; content: ""; }
+    .project-art > img { width: 112%; height: 112%; margin: -6%; padding: 0; }
+    .work-card__body { width: 100%; align-items: center; padding: 34px 26px 26px; }
+    .work-card__meta-row { justify-content: center; }
+    .work-card__title { font-size: clamp(1.5rem, 2vw, 1.95rem); }
+    .work-card__tags { justify-content: center; padding: 0; margin-bottom: 64px; }
+    .work-card__tag { border-radius: 99px; }
+    .work-card__no { display: none; }
+    .work-card__go { right: 50%; bottom: 24px; translate: 50% 0; }
+  }
+  .stack-carousel__card.project-card { --port: clamp(140px, 13vw, 180px); padding-top: 24px; border-radius: 120px 120px 30px 30px; .work-card__body { padding: 26px 20px 20px; } .work-card__tags { display: none; } .work-card__desc { margin-bottom: 56px; } }
+  .gallery-card { border-radius: 30px; border: 1px solid var(--line); }
+  .cinema-card { border: 1px solid var(--project-color); border-radius: 30px; background: var(--surface); }
+
+  .services-list { display: grid; gap: 14px; border: 0; }
+  @media (min-width: 901px) { .service-row { grid-template-columns: 60px minmax(0, 1fr) 150px 30px; gap: 24px; } }
+  .service-row { padding: 18px 30px; border: 1px solid var(--line); border-radius: 60px; background: color-mix(in srgb, var(--surface) 82%, transparent); transition: border-radius 500ms ease, background-color 300ms ease; &:hover { border-radius: 26px; border-color: var(--cyan); background: var(--surface-strong); } }
+  .service-row__index { display: grid; width: 56px; height: 56px; place-items: center; border-radius: 50%; background: var(--pc); color: #04202f; font-family: var(--display); font-size: 1.2rem; }
+  .service-row__title { font-size: clamp(1.5rem, 2.8vw, 2.5rem); }
+  .service-row__image-wrap { border-radius: 99px; }
+  .process-steps { border: 0; }
+  .process-step__num { color: var(--foam); opacity: 1; }
+  .marquee-strip { border: 0; background: var(--cyan); mask: var(--wave) 0 0 / 160px 16px repeat-x, linear-gradient(#000 0 0) 0 15px / 100% 100% no-repeat; padding-top: 34px; span { color: var(--on-accent); } }
+  .cta-section > .container { border: 0; border-radius: 60px; background: linear-gradient(180deg, #ff9c7c, #ff7a5c); color: #2a0b04; .cta-section__sub { color: inherit; } .btn { border-color: #2a0b04; } .btn--primary { background: #2a0b04; color: #ffe9df; } .btn--ghost { background: transparent; color: #2a0b04; } }
+  .nav-drop__sheet { border-radius: 34px; }
+  .footer { border-top: 0; &::before { position: absolute; top: -15px; right: 0; left: 0; height: 16px; background: var(--page-bg); mask: var(--wave) 0 0 / 160px 16px repeat-x; content: ""; } }
+}
+@keyframes sea-swell { to { transform: translateX(-240px); } }
+
+:root[data-design="sea"][data-theme="light"] {
+  --page-bg: #dcf5f0;
+  --surface: #f5fffc;
+  --surface-strong: #fff;
+  --ink: #05324a;
+  --muted: #35627a;
+  --line: rgb(5 78 104 / 0.24);
+  --cyan: #bd3a1a;
+  --cyan-rgb: 189 58 26;
+  --rose: #a8431f;
+  --lime: #0a7068;
+  --on-accent: #fff;
+  --foam: #0a7068;
+  --echo: #ff8a6b;
+  --foil-blend: soft-light;
+  .marquee-strip { background: #ff8a6b; span { color: #2a0b04; } }
+}
+
+@media (max-width: 900px) { :root[data-design="sea"] .service-row { padding: 18px 20px; border-radius: 30px; } }
+@media (max-width: 700px) {
+  :root[data-design="sea"] {
+    --hero-size: clamp(2.5rem, 13vw, 3.9rem);
+    .cta-section > .container { border-radius: 36px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-design="sea"] :is(.stat-card, .metric-ribbon__item, .capability-card)::before { animation: none; } }

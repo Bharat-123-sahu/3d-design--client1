@@ -2,6 +2,7 @@ import { onViewportChange } from "../utils/responsive.js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import { BRANCHES } from "../components/WorkCinematics.js";
 import { trackDisposer } from "../utils/animationRegistry.js";
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -65,12 +66,12 @@ function radial(section, tl) {
   const stage = section.querySelector(".radial-stage");
   const nodes = [...stage.querySelectorAll(".radial-node")];
   const w = stage.clientWidth, h = stage.clientHeight;
-  const cardWidth = Math.min(290, w * 0.65, h * 0.85);
+  const cardWidth = Math.min(400, w * 0.72, h * 0.78);
   gsap.set(nodes, { width: cardWidth });
   const cardHeight = Math.max(...nodes.map(node => node.offsetHeight));
-  const centerScale = Math.min(1, (h - 16) / cardHeight);
-  const small = Math.min(0.54, centerScale * 0.6, w / (cardWidth * 3.6));
-  const rx = Math.min(w * 0.34, (w - cardWidth * small) / 2 - 12);
+  const centerScale = Math.min(1, (h - 8) / cardHeight);
+  const small = Math.min(0.5, centerScale * 0.55, w / (cardWidth * 3.6));
+  const rx = Math.min(w * 0.37, (w - cardWidth * small) / 2 - 12);
   const ry = Math.max(0, Math.min(h * 0.33, (h - cardHeight * small) / 2 - 8));
   const positions = nodes.map((_, i) => { const a = (-90 + i * 360 / nodes.length) * Math.PI / 180; return { x: Math.cos(a) * rx, y: Math.sin(a) * ry }; });
   nodes.forEach((node, i) => {
@@ -107,7 +108,7 @@ function bird(section, tl) {
   const cards = [...section.querySelectorAll(".bird-cards .cinema-card")];
   const w = stage.clientWidth, h = stage.clientHeight;
   // Match branch tips in the tree's viewBox; bird's feet sit on the branch.
-  const points = [[200,220],[810,160],[290,120],[700,80],[160,330],[850,300]].map(([x,y])=>({x:x*w/1000, y:y*h/500}));
+  const points = BRANCHES.map(([x,y])=>({x:x*w/1000, y:y*h/500}));
   let previous = { x: w * 0.05, y: h * 0.12 };
   gsap.set(bird, { x: previous.x, y: previous.y, xPercent: -50, yPercent: -75 });
   gsap.set(cards, { autoAlpha: 0, y: 18 });

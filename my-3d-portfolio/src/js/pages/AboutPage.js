@@ -1,118 +1,47 @@
+import { projectArt } from "../components/ProjectCard.js";
+import { button, closing, credentials, header, processSteps } from "../components/sections.js";
+import { subHero } from "../components/subSections.js";
 import { siteContent as c } from "../data/siteContent.js";
 
 export function AboutPage() {
-  const { intro, process: steps, brand, contact } = c;
   return `
   <div class="page page--about parallax-container">
-
-    <section class="hero" id="section-hero">
-      <div class="container">
-        <p class="hero__kicker" data-animate="fade-up">About</p>
-        <h1 class="hero__title animate-title" data-animate="split-text">MARKETING<br>WITH A<br>PURPOSE.</h1>
-        <p class="hero__tagline" data-animate="fade-up">
-          ${intro.paragraph}
-        </p>
-      </div>
-    </section>
+    ${subHero({ voice: "about", art: "/assets/pages/studies.webp", color: "#e0a32e" })}
 
     <section class="philosophy-section">
-      <div class="container">
-        <div class="philosophy-layout">
-          <div class="philosophy-block" data-animate="fade-up">
-            <p class="section-label">Philosophy</p>
-            <h2 class="philosophy-block__title animate-title">
-              Good marketing doesn't shout louder.<br>
-              It makes the right people feel seen —<br>
-              then gives them a reason to act.
-            </h2>
-          </div>
-          <div class="philosophy-image js-image-reveal">
-            <img src="${brand.images.marketing}" alt="Marketing Philosophy" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
-          </div>
+      <div class="container philosophy-layout">
+        <div class="philosophy-block">
+          <p class="section-label" data-animate="fade-up">What I believe</p>
+          <h2 class="philosophy-block__title animate-title">Good marketing makes the right people feel seen, then gives them a reason to act.</h2>
+          <p class="philosophy-block__text" data-animate="fade-up">${c.intro.beyond} It helps more than you would think: a poem and an ad both have about two seconds to say something true.</p>
         </div>
+        ${projectArt(c.projects[1], { className: "philosophy-image js-image-reveal" })}
       </div>
     </section>
 
-    <section class="capabilities-section" >
+    <section class="capabilities-section">
       <div class="container">
-        <div class="capabilities-header-layout">
-          <p class="section-label" data-animate="fade-up">What I Bring</p>
-          <div class="team-image js-image-reveal">
-            <img src="${brand.images.team}" alt="Team Collaboration" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
-          </div>
-        </div>
+        ${header("How I think", "FOUR HABITS<br>I WORK BY")}
         <div class="capabilities-grid">
-          ${[
-            {
-              title: "Strategy First",
-              desc: "Every project starts with a clear brief, audience map, and offer framework before any creative or ad spend begins.",
-            },
-            {
-              title: "Creative Volume",
-              desc: "High-output creative testing — more hooks, more angles, better signals from every campaign cycle.",
-            },
-            {
-              title: "Performance Rhythm",
-              desc: "Weekly optimisation, simple dashboards, and decisions driven by actual platform behaviour.",
-            },
-            {
-              title: "Full Funnel",
-              desc: "From cold scroll to warm lead to paying customer — traffic connects to landing pages, nurture, and follow-up.",
-            },
-          ]
-            .map(
-              (cap) => `
-            <div class="capability-card magnetic" data-animate="fade-up">
-              <h3 class="capability-card__title">${cap.title}</h3>
-              <p class="capability-card__desc">${cap.desc}</p>
-            </div>
-          `,
-            )
-            .join("")}
+          ${c.about.beliefs.map((b) => `<div class="capability-card magnetic" data-animate="fade-up"><h3 class="capability-card__title">${b.title}</h3><p class="capability-card__desc">${b.desc}</p></div>`).join("")}
         </div>
       </div>
     </section>
 
-    <section class="process-section" >
+    <section class="process-section">
       <div class="container">
-        <p class="section-label" data-animate="fade-up">The Playbook</p>
-        <div class="about-process-header">
-          <h2 class="animate-title" data-animate="split-text">HOW I WORK<br>& DELIVER</h2>
-          <div class="location-image js-image-reveal">
-             <img src="${brand.images.location}" alt="Based in India" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
-          </div>
-        </div>
-        
-        <div class="process-steps js-process-steps">
-          ${steps
-            .map(
-              (step, i) => `
-            <div class="process-step js-process-step" data-step="${i}" data-animate="fade-up">
-              <span class="process-step__num">${step.step}</span>
-              <div class="process-step__body">
-                <h3 class="process-step__title">${step.title}</h3>
-                <p class="process-step__desc">${step.description}</p>
-              </div>
-            </div>
-          `,
-            )
-            .join("")}
-        </div>
+        ${header("How it works", "SIX STEPS,<br>NO SURPRISES")}
+        ${processSteps()}
       </div>
     </section>
 
-    <section class="cta-section">
+    <section class="credentials-section">
       <div class="container">
-        <h2 class="cta-section__title animate-title" data-animate="split-text">
-          READY TO<br>GROW?
-        </h2>
-        <div class="cta-section__actions" data-animate="fade-up">
-          <a href="/contact" class="btn btn--primary magnetic" data-route>Start a Project</a>
-          <a href="/work" class="btn btn--ghost magnetic" data-route>See My Work</a>
-        </div>
+        ${header("Background", "STUDIES, COURSES<br>AND AWARDS")}
+        ${credentials()}
       </div>
     </section>
 
-  </div>
-  `;
+    ${closing(["SHALL WE", "TALK?"], "Tell me about your brand. I am a good listener.", button("/contact", "Write to me") + button("/work", "See my work", "ghost"))}
+  </div>`;
 }

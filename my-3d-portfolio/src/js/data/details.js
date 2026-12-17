@@ -1,0 +1,261 @@
+import { siteContent as c } from "./siteContent.js";
+
+/**
+ * The words on the pages behind the dropdowns: one page per service and one per
+ * kind of work. Titles are lists of lines. Nothing here claims a result except
+ * the perfume store, whose numbers also appear on Home.
+ */
+const serviceDetails = [
+  {
+    slug: "social-media-marketing",
+    short: "Social media",
+    color: "#29b6f0",
+    work: "social-growth",
+    headline: ["PAGES THAT", "NEVER GO QUIET"],
+    lead: "I plan the month, make the posts, publish them and answer the people who comment. You approve the plan and get your evenings back.",
+    gets: [
+      ["A month on one page", "Every post, its caption and its date, sent to you before anything goes live."],
+      ["Posts, reels and stories", "Made in batches with the design team, so quality does not depend on the day."],
+      ["Replies that sound like you", "Comments and messages answered in your tone. Sales questions are passed to you."],
+      ["A short monthly note", "What people liked, what they ignored and what we will change."],
+    ],
+    signs: ["Your last post is from a festival two months ago", "You have photos on your phone that never get posted", "People message you and wait a day for an answer"],
+    need: ["Login access through Meta Business, not your password", "Product photos or a day to shoot them", "One person who can approve posts"],
+    steps: ["I read your last thirty posts and your inbox.", "We agree on three or four subjects your page will be known for.", "The first month gets planned, approved and scheduled."],
+  },
+  {
+    slug: "meta-ads",
+    short: "Meta Ads",
+    color: "#8855ff",
+    work: "meta-ads",
+    headline: ["ADS THAT EARN", "THEIR BUDGET"],
+    lead: "Facebook and Instagram campaigns set up cleanly, tested with several versions of each ad, and checked often enough that a bad one does not eat your money.",
+    gets: [
+      ["A clean account", "Pixel, audiences and campaigns named so that anybody can read them."],
+      ["Several versions of each ad", "Different first lines and pictures, so your buyers choose the winner."],
+      ["Budget that moves", "Money shifts towards the ads that bring orders or enquiries."],
+      ["A report in plain words", "What was spent, what came back and what happens next."],
+    ],
+    signs: ["You press Boost and hope", "Your ads get likes but no orders", "Nobody can tell you which ad is working"],
+    need: ["Access to your ad account and page", "A monthly budget you are comfortable testing with", "What one order or enquiry is worth to you"],
+    steps: ["I look at what you have already run, if anything.", "We pick one offer and two or three groups of people.", "Small budgets go live first. The good ones get more."],
+  },
+  {
+    slug: "ecommerce-advertising",
+    short: "Ecommerce ads",
+    color: "#f84f8f",
+    work: "ecommerce-campaign",
+    headline: ["FROM ADD TO CART", "TO ON ITS WAY"],
+    lead: "Ads for online stores, judged by orders. For a perfume brand this meant a budget of INR 70,000+ a month and 250+ orders every month.",
+    gets: [
+      ["Ads for every stage", "One message for strangers, another for people who looked, a third for people who left a cart."],
+      ["Product-first creatives", "Short videos and stills that show the thing being used, not just the box."],
+      ["A watch on cost per order", "When it rises, we know the same week and act on it."],
+      ["Store page notes", "If the ad is fine and the page is losing people, I will say so."],
+    ],
+    signs: ["Plenty of visitors, very few orders", "Sales jump during a discount and vanish after it", "You do not know your cost per order"],
+    need: ["Access to the store and ad account", "Your margin, so we know what an order may cost", "Your best sellers and your slow movers"],
+    steps: ["We work out what an order is allowed to cost.", "The store page gets a quick check before any ad does.", "Best sellers go first, then everything else earns its place."],
+  },
+  {
+    slug: "seo",
+    short: "SEO",
+    color: "#ffb52e",
+    work: "seo-growth",
+    headline: ["BE THERE WHEN", "THEY SEARCH"],
+    lead: "People already type what you sell into Google. I find the words they use, then fix or write the page that should answer them.",
+    gets: [
+      ["A list of real searches", "What people type, sorted by how close they are to buying."],
+      ["Pages put in order", "Titles, headings, speed and links cleaned up, the biggest problem first."],
+      ["New pages where needed", "Written for a person to read, then checked for search."],
+      ["Regular checks", "Broken pages and drops get noticed early."],
+    ],
+    signs: ["You cannot find your own business without typing its name", "All your traffic stops when the ads stop", "Your website was last touched when it was built"],
+    need: ["Access to the website and Search Console", "The questions customers ask you on the phone", "Patience: search is slower than ads"],
+    steps: ["I check how Google sees your site today.", "We choose a handful of searches worth winning.", "Pages get fixed or written one at a time."],
+  },
+  {
+    slug: "content-strategy",
+    short: "Content",
+    color: "#7fc72e",
+    work: "brand-content",
+    headline: ["KNOW WHAT", "TO SAY NEXT"],
+    lead: "A calendar, the hooks and the captions. You stop asking what to post today, because the answer was written last month.",
+    gets: [
+      ["Subjects you own", "Three or four themes your brand keeps returning to."],
+      ["A calendar with reasons", "Each post says what it is for: to be found, trusted or bought from."],
+      ["First lines that stop people", "Several hooks for every idea, so the best one gets used."],
+      ["A tone guide", "How you sound, with examples, so anyone on the team can write."],
+    ],
+    signs: ["The team asks what to post every single morning", "Every post sounds like a different company", "You copy what competitors did last week"],
+    need: ["An hour of your time to hear how you talk about the product", "Reviews or messages from customers", "Anything you never want to say"],
+    steps: ["I listen to you and read your customers.", "We fix the themes and the tone.", "The first month of posts gets written."],
+  },
+  {
+    slug: "creative-direction",
+    short: "Creative",
+    color: "#ff6b57",
+    work: "brand-content",
+    headline: ["ONE LOOK,", "EVERYWHERE"],
+    lead: "Posts, ads, reels and banners that clearly come from the same brand. I brief the designers and editors and check the work before you see it.",
+    gets: [
+      ["A look on one page", "Colours, type, photo style and the things to avoid."],
+      ["Briefs people can follow", "Designers and editors know the idea, the size and the deadline."],
+      ["Review before you see it", "Weak work gets sent back by me and not by you."],
+      ["Templates for daily posts", "So quick posts still look like yours."],
+    ],
+    signs: ["Your Instagram and website look like two companies", "Designs go back and forth five times", "Every reel has a different font"],
+    need: ["Your logo and any brand files", "Three brands whose look you like, and why", "One person with the final say"],
+    steps: ["We put everything you have made on one wall.", "We keep what is yours and drop the rest.", "The new look goes live on the next set of posts."],
+  },
+  {
+    slug: "influencer-marketing",
+    short: "Influencers",
+    color: "#d64fe0",
+    work: "social-growth",
+    headline: ["BORROW", "SOMEBODY'S TRUST"],
+    lead: "I find creators whose followers look like your buyers, brief them properly and follow up until the post is live.",
+    gets: [
+      ["A shortlist that fits", "Creators chosen for who follows them, not only for how many."],
+      ["A brief with room in it", "What must be said, and the freedom to say it their own way."],
+      ["Someone to chase", "Samples, dates, approvals and reminders are handled."],
+      ["Posts you can reuse", "Where it is agreed, their best video becomes your next ad."],
+    ],
+    signs: ["Your product makes sense only when people see it used", "You paid a creator once and nothing happened", "You are about to launch something"],
+    need: ["Samples to send out", "A budget, or products to offer in exchange", "Your launch date, if there is one"],
+    steps: ["We decide who you want to reach.", "I shortlist creators and you pick.", "They get briefed, post, and we look at what came back."],
+  },
+  {
+    slug: "brand-strategy",
+    short: "Brand",
+    color: "#2a6bff",
+    work: "brand-content",
+    headline: ["SAY WHO", "YOU ARE"],
+    lead: "What you stand for, who it is for and how to say it. Short enough to remember, clear enough that the whole team repeats the same thing.",
+    gets: [
+      ["One sentence that explains you", "What you do and why someone should choose it."],
+      ["A picture of your buyer", "Who they are, what they worry about, where they look."],
+      ["Reasons to believe", "The proof points you can honestly use."],
+      ["Where to show up", "The channels that suit you, and the ones you can ignore."],
+    ],
+    signs: ["You explain the business differently every time", "Customers describe you by price only", "You have outgrown how you look"],
+    need: ["An honest talk with the founder", "Two or three customers I can listen to", "Your current pitch, however rough"],
+    steps: ["I ask questions, many of them.", "You get a first version on one page.", "We argue about it until it sounds right."],
+  },
+  {
+    slug: "conversion-optimization",
+    short: "Conversion",
+    color: "#1fb57a",
+    work: "ecommerce-campaign",
+    headline: ["FIND THE LEAK,", "FIX THE LEAK"],
+    lead: "Visitors arrive and leave without a word. I find the step where most of them go, and we fix that one before touching anything else.",
+    gets: [
+      ["A walk through your funnel", "Ad, page, form, message: where people drop at each step."],
+      ["A short list of fixes", "Ordered by how much they could matter, not by how easy they are."],
+      ["Better words on the page", "Headline, offer and button that say what happens next."],
+      ["Before and after", "The same numbers checked again after every change."],
+    ],
+    signs: ["You pay for visitors who never write", "Your form asks for nine things", "The page is slow on a phone"],
+    need: ["Analytics access, or permission to set it up", "Someone who can edit the page", "The question buyers ask most before they pay"],
+    steps: ["I use your site as a customer would, on a phone.", "The biggest leak gets one clear fix.", "We check the numbers, then move to the next."],
+  },
+  {
+    slug: "marketplace-management",
+    short: "Marketplaces",
+    color: "#ff8a1f",
+    work: "marketplace-management",
+    headline: ["YOUR SHOP,", "LOOKED AFTER"],
+    lead: "Listings, stock and the everyday account work on the marketplaces where you sell, so orders do not wait for somebody to find time.",
+    gets: [
+      ["Listings that answer questions", "Titles, photos and points written for the person comparing five products."],
+      ["Stock kept honest", "Fewer cancelled orders and fewer surprises."],
+      ["Account health watched", "Warnings and returns dealt with before they pile up."],
+      ["A regular update", "What sold, what is stuck and what needs your decision."],
+    ],
+    signs: ["You pack orders at midnight", "Listings were copied from the supplier", "Account warnings stay unread"],
+    need: ["User access to the seller accounts", "A stock sheet, even a basic one", "Who handles packing and dispatch"],
+    steps: ["I go through the account and list what is hurting it.", "Best sellers get better listings first.", "Daily work moves to me, decisions stay with you."],
+  },
+];
+
+export const services = c.services.map((service, i) => {
+  const detail = serviceDetails[i];
+  return { ...service, ...detail, href: `/services/${detail.slug}`, art: `/assets/services/${detail.slug}.webp` };
+});
+
+const projectDetails = {
+  "social-growth": {
+    headline: ["RUNNING THE", "WHOLE PAGE"],
+    lead: "Today I look after 12+ brand accounts. This is what happens behind a page that posts every day and still sounds like a person.",
+    did: [
+      ["Plan the month", "Subjects, dates and captions agreed before the month begins."],
+      ["Make in batches", "One shoot or design day covers several weeks of posts."],
+      ["Reply like a human", "Comments and messages answered by someone who knows the product."],
+      ["Keep the good ones", "Posts that worked come back in a new form."],
+    ],
+    watch: [["Saves and shares", "They show that a post was useful."], ["Messages", "A question is closer to a sale than a like."], ["Who follows", "Ten buyers beat a thousand strangers."]],
+    services: ["social-media-marketing", "content-strategy", "influencer-marketing"],
+  },
+  "meta-ads": {
+    headline: ["MANY ADS IN,", "FEW SURVIVE"],
+    lead: "Every campaign begins with several versions of the same idea. The people who see them decide which one gets the budget.",
+    did: [
+      ["Write three openings", "A question, a problem and a promise, each with its own picture."],
+      ["Keep groups apart", "Strangers, visitors and past buyers never see the same ad."],
+      ["Start small", "A little money on each version, for long enough to learn something."],
+      ["Feed the winner", "The best one gets the budget. The rest are replaced."],
+    ],
+    watch: [["Cost per result", "An order, a lead or a message, whichever you care about."], ["The first three seconds", "If people leave here, nothing after it matters."], ["Tiredness", "A good ad wears out. The numbers show it first."]],
+    services: ["meta-ads", "ecommerce-advertising", "creative-direction"],
+  },
+  "ecommerce-campaign": {
+    headline: ["250+ ORDERS", "A MONTH"],
+    lead: "An online perfume brand with INR 70,000+ a month to spend. The job was steady orders every month, for a product nobody can smell through a screen.",
+    did: [
+      ["Sell the moment", "The ads showed when you would wear it, not what is in the bottle."],
+      ["Match the reason", "Gift buyers, daily wearers and returning visitors each heard their own message."],
+      ["Change the picture early", "New videos went in as soon as people stopped responding."],
+      ["Follow the orders", "Budget moved towards the ads that sold."],
+    ],
+    watch: [["INR 70,000+", "Monthly ad budget."], ["250+", "Orders every month."], ["One idea", "Sell the moment, not the bottle."]],
+    services: ["ecommerce-advertising", "meta-ads", "conversion-optimization"],
+  },
+  "brand-content": {
+    headline: ["ONE VOICE,", "MANY POSTS"],
+    lead: "Hooks, captions, carousels and reels for brands that want to be recognised with the logo covered up.",
+    did: [
+      ["Find the voice", "I listen to how the founder speaks and write it down."],
+      ["Write the first line last", "Several openings for one idea, then the strongest is kept."],
+      ["Design for the thumb", "Big words, one idea, and nothing important at the edges."],
+      ["Build a library", "Good lines and layouts are saved and used again."],
+    ],
+    watch: [["Read time", "Did they finish the caption?"], ["Swipes", "Did they reach the last slide?"], ["The logo test", "Would you know it is us without the name?"]],
+    services: ["content-strategy", "creative-direction", "brand-strategy"],
+  },
+  "seo-growth": {
+    headline: ["ANSWER THE", "SEARCH"],
+    lead: "Search work for business websites and landing pages. I have looked after 7+ of them, from small fixes to pages written from zero.",
+    did: [
+      ["Read the searches", "The words customers use are rarely the words companies use."],
+      ["One page, one question", "Each page gets a single job, so it does not compete with its neighbour."],
+      ["Clean the basics", "Titles, speed, links and broken pages."],
+      ["Check again", "Positions move. Pages get improved, not forgotten."],
+    ],
+    watch: [["Searches that show you", "Are you in the room at all?"], ["Clicks", "Does your title deserve one?"], ["Enquiries", "Visitors who get in touch, not just visitors."]],
+    services: ["seo", "content-strategy", "conversion-optimization"],
+  },
+  "marketplace-management": {
+    headline: ["THE SHOP BEHIND", "THE SHOP"],
+    lead: "Seller accounts need somebody every day. Listings, stock, returns, client updates: small jobs that cost you orders when they are late.",
+    did: [
+      ["Fix the listings", "Clear titles, honest photos and the size chart people ask for."],
+      ["Match the stock", "What the page says is there is really there."],
+      ["Answer the account", "Warnings, returns and messages handled on the day."],
+      ["Tell the client", "A regular update with the decisions only they can make."],
+    ],
+    watch: [["Cancelled orders", "Usually a stock problem."], ["Returns", "Usually a listing problem."], ["Open warnings", "The number should be zero."]],
+    services: ["marketplace-management", "ecommerce-advertising", "seo"],
+  },
+};
+
+export const projects = c.projects.map((project) => ({ ...project, ...projectDetails[project.id], href: `/work/${project.id}`, tags: project.services }));

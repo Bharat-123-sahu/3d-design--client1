@@ -12,6 +12,7 @@ export function initImageReveal() {
   wrappers.forEach((wrapper) => {
     if (wrapper.dataset.imageRevealManaged === "true") return;
     wrapper.dataset.imageRevealManaged = "true";
+    if (wrapper.classList.contains("project-art")) return revealStage(wrapper);
 
     const image = wrapper.querySelector("img") || wrapper.firstElementChild;
 
@@ -76,3 +77,22 @@ export function initImageReveal() {
   });
 }
 
+
+/** The stage opens, then its cut-out jumps up in front. Nothing clips the art. */
+function revealStage(wrapper) {
+  const stage = wrapper.querySelector(".project-art__bg");
+  const art = wrapper.querySelector("img");
+  if (prefersReducedMotion()) return;
+  gsap.set(stage, { clipPath: "inset(50% 50% 50% 50% round 40px)" });
+  if (art) gsap.set(art, { autoAlpha: 0, scale: 0.6, y: 60 });
+  createRouteTrigger({
+    id: "route:image-reveal",
+    trigger: wrapper,
+    start: "top 90%",
+    once: true,
+    onEnter: () => {
+      gsap.to(stage, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 0.8, ease: "expo.out", clearProps: "clipPath" });
+      if (art) gsap.to(art, { autoAlpha: 1, scale: 1, y: 0, duration: 0.9, delay: 0.16, ease: "back.out(1.9)", clearProps: "all" });
+    },
+  });
+}

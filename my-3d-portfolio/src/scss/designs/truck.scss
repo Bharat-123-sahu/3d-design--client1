@@ -1,0 +1,152 @@
+// Truck Art: bottle green, marigold and rose, painted boards and number plates.
+:root[data-design="truck"] {
+  --page-bg: #0a3524;
+  --surface: #0f4631;
+  --surface-strong: #17593f;
+  --ink: #fff4d6;
+  --muted: #bcd8c2;
+  --line: rgb(255 201 20 / 0.45);
+  --cyan: #ffc914;
+  --cyan-rgb: 255 201 20;
+  --rose: #ff6f9f;
+  --lime: #8be36f;
+  --purple: #00b3a8;
+  --on-accent: #2b0a12;
+  --radius: 12px;
+  --red: #d3122f;
+  --display: "Shrikhand", "Arial Black", serif;
+  --display-weight: 400;
+  --display-track: 0;
+  --display-lead: 1.04;
+  --body: "Baloo 2", "Segoe UI", sans-serif;
+  --hero-size: clamp(2.6rem, 5.4vw, 5.4rem);
+  --sub-size: clamp(2.4rem, 4.6vw, 4.6rem);
+  --film-rim: #ffc914;
+  --film-rim-2: #d3122f;
+  --film-rim-width: 12px;
+  --echo: #d3122f;
+  // Painted petals behind every picture.
+  --art-pattern: repeating-conic-gradient(from 0deg at 50% 58%, rgb(255 255 255 / 0.22) 0 11.25deg, transparent 11.25deg 22.5deg);
+  --foil: repeating-linear-gradient(calc(45deg + var(--rx, 0) * 30deg), rgb(255 255 255 / 0.34) 0 10px, transparent 10px 26px);
+  --foil-blend: overlay;
+  --scallop: radial-gradient(circle at 12px 0, var(--trim, #ffc914) 11px, transparent 11.6px) 0 0 / 24px 13px repeat-x;
+  // Red and white reflective tape, as on every tailboard.
+  --tape: repeating-linear-gradient(115deg, #d3122f 0 18px, #fff6e2 18px 36px);
+  --bloom: radial-gradient(circle, #ffc914 0 17%, transparent 18%), conic-gradient(from 22.5deg, #ff3d7f 0 12.5%, #fff6e2 0 25%, #ff3d7f 0 37.5%, #fff6e2 0 50%, #ff3d7f 0 62.5%, #fff6e2 0 75%, #ff3d7f 0 87.5%, #fff6e2 0);
+
+  .navbar__inner { border: 3px solid var(--cyan); border-radius: 14px; background: var(--red); --ink: #fff6e2; --muted: #ffe2c9; --line: rgb(255 246 226 / 0.5); }
+  .navbar__logo { color: #ffc914; font-size: 1.2rem; letter-spacing: 0; }
+  .navbar__link { font-size: 1rem; letter-spacing: 0; font-weight: 700; text-transform: none; &::after { display: none; } &.is-active { color: #2b0a12; } }
+  .navbar__active-pill { border: 2px solid #2b0a12; border-radius: 6px; background: #ffc914; }
+  .navbar__designs { background: none; }
+
+  .destination-hero + .destination-introduction {
+    .container { display: grid; justify-items: start; }
+    .hero__kicker { padding: 5px 14px 3px; border: 2px solid #2b0a12; border-radius: 6px; outline: 3px solid #ffc914; background: #ffc914; color: #2b0a12; font-weight: 800; }
+    .hero__title { color: #ffc914; paint-order: stroke fill; -webkit-text-stroke: 0.15em #b30d26; filter: drop-shadow(0 0.06em 0 rgb(0 0 0 / 0.5)); }
+    .hero__tagline { max-width: 25em; padding: 14px 18px; border-left: 8px solid #ff3d7f; border-radius: 4px 12px 12px 4px; background: color-mix(in srgb, var(--page-bg) 88%, transparent); }
+  }
+  .split-line, .split-word { overflow: visible !important; } // The painted outline is wider than the letters.
+  .sub-hero__title, .cta-section__title { color: var(--cyan); }
+  .section-label { width: fit-content; padding: 4px 14px 2px; border: 2px solid #2b0a12; border-radius: 6px; outline: 3px solid #ffc914; background: #ffc914; color: #2b0a12; font-size: 1rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+  main :where(h1, h2, h3) { text-transform: none !important; }
+  .btn { border-width: 3px; border-radius: 10px; font-size: 1.08rem; }
+  .btn--primary { border-color: #2b0a12; outline: 3px solid var(--cyan); }
+  .btn--ghost { border-color: var(--cyan); background: var(--page-bg); }
+
+  // Every panel gets a painted trim on top and tape along the bottom.
+  .stat-card, .case-block, .testimonial-card, .credential-card, .capability-card, .metric-ribbon__item, .door-card, .value-card, .info-block {
+    border: 3px solid var(--cyan);
+    border-radius: 14px;
+    background: var(--scallop), var(--surface);
+  }
+  .stat-card, .capability-card, .metric-ribbon__item, .credential-card { padding-top: 36px; }
+  .stats-grid > :nth-child(3n + 2), .capabilities-grid > :nth-child(3n + 2), .credentials-grid > :nth-child(2) { --trim: #ff3d7f; border-color: #ff3d7f; }
+  .stats-grid > :nth-child(3n), .capabilities-grid > :nth-child(3n), .credentials-grid > :nth-child(3) { --trim: #00b3a8; border-color: #00b3a8; }
+  .stat-card { padding-inline: 10px; }
+  .stat-card__value { color: var(--cyan); font-size: clamp(2.4rem, 3.5vw, 3.6rem); }
+  .stat-card__label { font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
+  .credential-card__label, .case-journey__label { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+
+  // Project: the back of a truck. Flowers in the corners, plate below, tape at the foot.
+  .work-grid { gap: 40px 30px; @media (min-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; .project-card { grid-column: auto !important; } } }
+  .work-card.project-card {
+    --ink: #fff6e2;
+    --muted: #ffe0cf;
+    padding: 18px 18px 26px;
+    border: 5px solid #ffc914;
+    border-radius: 16px;
+    background: var(--tape) 0 100% / 100% 16px no-repeat, linear-gradient(#b30d26, #8f0a20) !important;
+    color: #fff6e2;
+    &::before, &::after { position: absolute; z-index: 3; top: -20px; width: 54px; height: 54px; border: 3px solid #8f0a20; border-radius: 50%; background: var(--bloom); content: ""; transition: rotate 900ms cubic-bezier(0.2, 1.2, 0.3, 1); pointer-events: none; }
+    &::before { left: -20px; }
+    &::after { right: -20px; }
+    &:hover::before { rotate: 180deg; }
+    &:hover::after { rotate: -180deg; }
+    .project-art__corners { display: none; }
+    .work-card__image { height: clamp(240px, 24vw, 330px); border: 4px solid #ffc914; border-radius: 120px 120px 12px 12px; }
+    .work-card__body { padding: 22px 8px 14px; }
+    .work-card__title { color: #ffc914; font-size: clamp(1.7rem, 2.7vw, 2.5rem); line-height: 1.1; }
+    .work-card__cat-badge { border-radius: 6px; font-size: 0.95rem; }
+    .work-card__year { font-size: 1.05rem; }
+    .work-card__desc { font-size: 1.06rem; }
+    .work-card__tag { padding: 0; border: 0; font-size: 1rem; &:not(:last-child)::after { margin-left: 8px; color: #ffc914; content: "✽"; } }
+    .work-card__no { top: auto; right: auto; bottom: -22px; left: 50%; padding: 4px 18px 0; border: 3px solid #2b0a12; border-radius: 7px; outline: 3px solid #ffc914; background: #ffc914; color: #2b0a12; font: 800 1.25rem/1.4 var(--body); letter-spacing: 0.06em; opacity: 1; translate: -50% 0; &::before { content: "ORD "; } }
+    .work-card__go { right: 18px; bottom: 34px; background: #ffc914; }
+  }
+  .page--work .work-grid { row-gap: 64px; }
+  .stack-carousel__card.project-card { padding: 12px 12px 22px; .work-card__image { height: clamp(150px, 17vw, 210px); } .work-card__no { display: none; } &::before, &::after { top: -12px; width: 40px; height: 40px; } &::before { left: -12px; } &::after { right: -12px; } }
+
+  .gallery-card { border: 5px solid #ffc914; border-radius: 12px; .gallery-card__meta { background: var(--red); } .gallery-card__title, .gallery-card__type-label { color: #fff6e2; } }
+  .cinema-card { border: 4px solid #ffc914; border-radius: 14px; background: #9c0b22; h3 { color: #ffc914; } p { color: #fff0dd; } span { color: #ffd9c2 !important; } }
+
+  .services-list { border-top: 0; display: grid; gap: 14px; }
+  @media (min-width: 901px) { .service-row { grid-template-columns: 62px minmax(0, 1fr) 150px 30px; gap: 22px; } }
+  .service-row { padding: 18px 26px 18px 34px; border: 3px solid var(--line); border-radius: 12px; background: linear-gradient(90deg, var(--pc) 0 12px, var(--surface) 12px); &:hover { border-color: var(--cyan); background: linear-gradient(90deg, var(--pc) 0 12px, var(--red) 12px); --ink: #fff6e2; --muted: #ffe2d2; --cyan: #ffc914; } }
+  .service-row__index { color: var(--cyan); font-family: var(--display); font-size: 2rem; }
+  .service-row__title { font-size: clamp(1.5rem, 2.8vw, 2.4rem); letter-spacing: 0; line-height: 1.1; }
+  .process-steps { border-top: 0; }
+  .process-step { border-bottom: 3px dashed var(--line); }
+  .process-step__num { color: var(--cyan); opacity: 1; }
+  .process-step__title, .stack-carousel__title { letter-spacing: 0; line-height: 1.1; }
+  .marquee-strip { border: 0; background: var(--tape); padding-block: 14px; .marquee-strip__track, > div { background: #2b0a12; } span { color: #ffc914; } }
+  .cta-section > .container {
+    border: 8px solid #ffc914; border-radius: 24px;
+    background: var(--tape) 0 100% / 100% 22px no-repeat, var(--bloom) 24px 24px / 64px 64px no-repeat, var(--bloom) calc(100% - 24px) 24px / 64px 64px no-repeat, #a50c24;
+    color: #fff6e2;
+    .cta-section__title { color: #ffc914; } .cta-section__sub { color: inherit; font-size: 1.2rem; }
+    .btn--primary { background: #ffc914; color: #2b0a12; outline-color: #ffc914; } .btn--ghost { background: #a50c24; border-color: #ffc914; color: #fff6e2; }
+  }
+  .nav-drop__sheet { border: 4px solid var(--cyan); background: var(--tape) 0 100% / 100% 14px no-repeat, var(--scallop), var(--page-bg); padding: 30px 20px 32px; }
+  .footer { border-top: 12px solid transparent; border-image: var(--tape) 12; }
+}
+
+:root[data-design="truck"][data-theme="light"] {
+  --page-bg: #ffedc2;
+  --surface: #fff8e6;
+  --surface-strong: #fff;
+  --ink: #2b0a12;
+  --muted: #6b3b2e;
+  --line: rgb(168 14 38 / 0.4);
+  --cyan: #b00e28;
+  --cyan-rgb: 176 14 40;
+  --rose: #b5175a;
+  --lime: #0c6b3f;
+  --on-accent: #fff6e2;
+  --trim: #ffc914;
+  --echo: #ffc914;
+  .destination-hero + .destination-introduction .hero__title { color: #d3122f; -webkit-text-stroke-color: #fff8e6; filter: drop-shadow(0 0.05em 0 rgb(120 10 30 / 0.35)); }
+  .btn--primary { border-color: #ffc914; }
+  .navbar__inner { border-color: #ffc914; }
+  .stats-grid > *, .capabilities-grid > *, .credentials-grid > *, .door-card { border-color: #b00e28; }
+}
+
+@media (max-width: 900px) { :root[data-design="truck"] .service-row { padding: 16px 16px 16px 26px; } }
+@media (max-width: 700px) {
+  :root[data-design="truck"] {
+    --hero-size: clamp(2.3rem, 11.4vw, 3.6rem);
+    .destination-hero + .destination-introduction .hero__tagline { padding: 10px 14px; }
+    .work-card.project-card { padding: 14px 14px 26px; &::before { left: -12px; } &::after { right: -12px; } }
+    .cta-section > .container { background-size: 100% 22px, 42px 42px, 42px 42px, auto; background-position: 0 100%, 12px 12px, calc(100% - 12px) 12px, 0 0; padding-top: 74px; }
+  }
+}

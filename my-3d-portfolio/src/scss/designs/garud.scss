@@ -1,0 +1,101 @@
+// Garud: peacock-green night, temple gold, vermilion. Arched jharokha windows.
+:root[data-design="garud"] {
+  --page-bg: #04191c;
+  --surface: rgb(18 78 78 / 0.34);
+  --surface-strong: rgb(30 104 102 / 0.5);
+  --ink: #fdf4df;
+  --muted: #a9c4bb;
+  --line: rgb(233 169 63 / 0.28);
+  --cyan: #efb04a;
+  --cyan-rgb: 239 176 74;
+  --rose: #ea4a30;
+  --lime: #3cc7a9;
+  --purple: #12a08c;
+  --on-accent: #1d1003;
+  --radius: 6px;
+  --display: "Rozha One", "Times New Roman", serif;
+  --display-weight: 400;
+  --body: "Mukta", "Segoe UI", sans-serif;
+  --display-lead: 0.98;
+  --hero-size: clamp(3rem, 7.2vw, 7.4rem);
+
+  .navbar__inner { border-width: 0 0 1px; border-radius: 0; }
+  .navbar__logo { font-size: 1.25rem; letter-spacing: 0; }
+  .navbar__link { font-size: 0.84rem; letter-spacing: 0.03em; }
+
+  .garud-mark {
+    position: absolute;
+    top: calc(var(--nav-h) + 1.5vh);
+    left: max(var(--gutter), calc((100vw - 1180px) / 2));
+    color: transparent;
+    font: 400 clamp(3rem, 12vh, 7rem) / 1.3 var(--display);
+    -webkit-text-stroke: 1px rgb(var(--cyan-rgb) / 0.42);
+    pointer-events: none;
+  }
+
+  main h2 { color: var(--ink); }
+  .section-label { color: var(--rose); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  // Jharokha arches frame every picture.
+  .gallery-card { border-radius: 170px 170px 8px 8px; }
+  .gallery-card__inner { border-radius: 170px 170px 0 0; }
+
+  // Project: a window in gold double line, its sill carrying the words.
+  .work-grid { @media (min-width: 960px) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; .project-card { grid-column: auto !important; } } }
+  .work-card.project-card {
+    padding: 15px;
+    border: 2px solid var(--cyan);
+    border-radius: 999px 999px 4px 4px;
+    outline: 1px solid rgb(var(--cyan-rgb) / 0.6);
+    outline-offset: -9px;
+    text-align: center;
+    .project-art__corners { display: none; }
+    .work-card__image { height: clamp(290px, 27vw, 350px); border-radius: 999px 999px 0 0; }
+    .project-art > img { width: 112%; height: 92%; margin: 14% -6% 0; padding: 0; }
+    .work-card__body { position: relative; padding: 34px 14px 20px; }
+    // A lotus bud where the arch meets the sill.
+    .work-card__body::before { position: absolute; top: -15px; left: 50%; width: 30px; height: 30px; background: radial-gradient(circle, var(--rose) 0 28%, transparent 30%), repeating-conic-gradient(from -15deg, var(--cyan) 0 30deg, var(--page-bg) 30deg 45deg); border-radius: 50%; translate: -50% 0; content: ""; }
+    .work-card__meta-row { justify-content: center; }
+    .work-card__cat-badge { padding: 0; background: none !important; color: var(--cyan) !important; font-size: 1rem; }
+    .work-card__title { font-weight: 400; font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+    .work-card__desc { margin-inline: auto; }
+    .work-card__tags { justify-content: center; gap: 2px 8px; }
+    .work-card__tag { padding: 0; border: 0; font-size: 0.95rem; &:not(:last-child)::after { margin-left: 8px; color: var(--rose); content: "◆"; font-size: 0.6em; vertical-align: 0.2em; } }
+  }
+  .stack-carousel__card.project-card .work-card__image { height: clamp(190px, 18vw, 240px); }
+  .philosophy-image, .intro-section__image { border-radius: 260px 260px 8px 8px !important; }
+  .service-row__image-wrap { order: -1; aspect-ratio: 1; padding: 6px; border: 3px double var(--cyan); border-radius: 50%; .project-art__bg { inset: 6px; } > img { scale: 1.16; } }
+
+  // Service: a medallion beside its name.
+  .services-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; border: 0; }
+  .service-row { grid-template-columns: 118px minmax(0, 1fr); gap: 26px; padding: 22px 12px; border-bottom: 1px solid var(--line); &:hover { background: linear-gradient(90deg, rgb(var(--cyan-rgb) / 0.13), transparent); } }
+  .service-row__index, .service-row__arrow { display: none; }
+  .service-row__title { text-transform: none; font-size: clamp(1.4rem, 2.6vw, 2.1rem); letter-spacing: 0; font-weight: 400; }
+  .stat-card { padding: 0; border: 0; background: none; }
+  .stat-card__value { display: grid; place-items: center; width: min(100%, 210px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 50%; background: radial-gradient(circle, var(--page-bg) 0 56%, var(--cyan) 56.5% 57.5%, transparent 58%), repeating-conic-gradient(from -7.5deg, rgb(var(--cyan-rgb) / 0.75) 0 2deg, rgb(var(--cyan-rgb) / 0.2) 2deg 13deg, rgb(var(--cyan-rgb) / 0.75) 13deg 15deg); font-size: clamp(2.2rem, 3.4vw, 3.1rem); }
+  .stat-card__label { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+  .testimonial-card { border-left: 3px solid var(--rose); border-radius: 0 8px 8px 0; }
+  .testimonial-card__quote { font-style: normal; font-size: 1.1rem; }
+  .cta-section > .container { border: 1px solid var(--line); border-radius: 300px 300px 8px 8px; padding-top: clamp(90px, 13vw, 190px); }
+}
+
+:root[data-design="garud"][data-theme="light"] {
+  --page-bg: #e9f3ec;
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-strong: #fff;
+  --ink: #08302f;
+  --muted: #41605a;
+  --line: rgb(143 85 8 / 0.3);
+  --cyan: #8f5508;
+  --cyan-rgb: 143 85 8;
+  --rose: #b32a14;
+  --lime: #0b6e5d;
+  --on-accent: #fff8e8;
+}
+
+@media (max-width: 900px) {
+  :root[data-design="garud"] .services-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  :root[data-design="garud"] { --hero-size: clamp(2.7rem, 13.4vw, 4rem); .garud-mark { display: none; } .service-row { grid-template-columns: 88px minmax(0, 1fr); gap: 18px; padding-inline: 0; } .service-row__image-wrap { width: auto; aspect-ratio: 1; } }
+}

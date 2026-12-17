@@ -1,0 +1,134 @@
+// Home: the window that grows into a full screen. See ScrollFilmController.js.
+.film {
+  --open: 0;
+  position: relative;
+  padding: 0 !important;
+
+  &__stage { position: relative; height: 100svh; overflow: clip; }
+  &__window { position: absolute; inset: 0; overflow: hidden; background: #111; will-change: clip-path; }
+  &__video { width: 100%; height: 100%; object-fit: cover; }
+
+  // The two halves part as the window opens between them.
+  &__title {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding-inline: max(20px, 3vw);
+    font-size: clamp(2.2rem, 6.1vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    pointer-events: none;
+    span { max-width: 4.6em; will-change: transform; }
+    span:last-child { text-align: right; }
+  }
+  &__hint {
+    position: absolute;
+    z-index: 2;
+    bottom: 34px;
+    left: 50%;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    translate: -50% 0;
+    opacity: calc(1 - var(--open) * 6);
+    &::after { display: block; width: 1px; height: 22px; margin: 8px auto 0; background: currentColor; content: ""; }
+  }
+
+  &__rim { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; opacity: calc(1.6 - var(--open) * 1.6); }
+  &__rim-outer { stroke: var(--film-rim, var(--cyan)); stroke-width: var(--film-rim-width, 3px); stroke-linejoin: round; }
+  &__rim-inner { stroke: var(--film-rim-2, var(--cyan)); stroke-width: 1px; stroke-linejoin: round; opacity: 0.7; }
+  &.is-full &__rim { visibility: hidden; }
+
+  &__scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--pc) 74%, #fff) 0, var(--pc) 42%, color-mix(in oklab, var(--pc) 62%, #17093a) 100%);
+    will-change: transform;
+    // A darker floor, so the caption reads on the bright scenes too.
+    &::after { position: absolute; inset: 44% 0 0; background: linear-gradient(0deg, color-mix(in oklab, var(--pc) 42%, #0c0424) 18%, transparent); content: ""; }
+  }
+  &__pattern { position: absolute; inset: 0; background: var(--art-pattern); font-size: 2.4em; }
+  &__word {
+    position: absolute;
+    top: 42%;
+    right: 0;
+    left: 0;
+    margin-top: -0.5em;
+    color: rgb(255 255 255 / 0.32);
+    font-family: var(--display, inherit);
+    font-size: clamp(6rem, 25vw, 30rem);
+    font-weight: var(--display-weight, 950);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+  &__art { position: absolute; top: 12%; left: 50%; width: min(74vw, 92svh); height: 62%; margin-left: calc(min(74vw, 92svh) / -2); object-fit: contain; z-index: 1; mask: linear-gradient(90deg, transparent, #000 9% 91%, transparent) intersect, linear-gradient(0deg, transparent, #000 4%); }
+  &__caption {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: clamp(70px, 11svh, 120px);
+    left: 0;
+    padding-inline: 20px;
+    text-align: center;
+    opacity: 0;
+    h3 { margin: 0; color: #fff; font-size: clamp(2rem, 4.6vw, 4.6rem); line-height: 1.02; text-shadow: 0 2px 24px rgb(12 4 40 / 0.45); }
+    p { width: fit-content; max-width: 34em; margin: 14px auto 0; padding: 6px 16px; border-radius: 99px; background: #0c0718; color: #fff; font-size: clamp(0.95rem, 1.3vw, 1.15rem); line-height: 1.5; }
+  }
+  &__dots {
+    position: absolute;
+    z-index: 4;
+    bottom: 24px;
+    left: 50%;
+    display: flex;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    list-style: none;
+    translate: -50% 0;
+    opacity: 0;
+    transition: opacity 250ms ease;
+    li { display: flex; align-items: center; gap: 8px; opacity: 0.6; transition: opacity 200ms ease; }
+    li.is-on { opacity: 1; }
+    i { width: 26px; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.45); overflow: hidden; }
+    i::after { display: block; height: 100%; background: #fff; scale: 0 1; transform-origin: left; transition: scale 350ms ease; content: ""; }
+    li.is-on i::after { scale: 1 1; }
+  }
+  &.is-full &__dots { opacity: 1; }
+  &__sound { position: absolute; right: 24px; bottom: 24px; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #0c0718; color: #fff; font-weight: 700; }
+
+  // Reduced motion: the scenes are simply shown one after the other.
+  &.is-still {
+    .film__stage { height: auto; padding: 80px max(20px, 4vw); }
+    .film__title { position: static; justify-content: center; gap: 0.3em; margin-bottom: 40px; span { max-width: none; } }
+    .film__window { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; background: none; }
+    .film__scene { position: relative; min-height: 460px; border-radius: 20px; }
+    .film__caption { bottom: 30px; opacity: 1; h3 { font-size: 2rem; } }
+    .film__art { top: 6%; width: 80%; margin-left: -40%; }
+    .film__word { top: 36%; font-size: 8rem; }
+    .film__hint, .film__rim, .film__dots { display: none; }
+  }
+}
+
+// Nothing else belongs on screen while the picture has all of it.
+.navbar, .character-nav, .sound-toggle-btn { transition: opacity 260ms ease, visibility 260ms ease; }
+.is-film-full :is(.navbar, .character-nav, .sound-toggle-btn) { opacity: 0 !important; visibility: hidden !important; }
+
+@media (max-width: 760px) {
+  .film {
+    &__title { flex-direction: column; justify-content: space-between; padding-block: calc(var(--nav-h) + 34px) 96px; font-size: clamp(2.2rem, 11.5vw, 4rem); text-align: center; span { max-width: none; text-align: center !important; } }
+    &__word { top: 38%; font-size: 33vw; }
+    &__art { top: 14%; width: 92vw; height: 46%; margin-left: -46vw; }
+    &__caption { bottom: 92px; p { border-radius: 16px; } }
+    &__dots { gap: 12px; font-size: 0.7rem; i { display: none; } }
+  }
+}

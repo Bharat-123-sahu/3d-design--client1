@@ -1,74 +1,58 @@
-import gsap from 'gsap';
+import gsap from "gsap";
+import { trackDisposer } from "../utils/animationRegistry.js";
 
+const CARDS =
+  ".service-card, .service-row, .process-card, .campaign-card, .value-card, .work-card, .team-member, .signal-card, .info-block, .door-card, .capability-card, .credential-card, .look-card, .stat-card";
+
+/**
+ * Cards lean towards the pointer. Each also learns where the pointer is:
+ * --mx/--my in percent for the foil, --rx/--ry from -1 to 1 for the artwork,
+ * which floats in front of its card. The stylesheets decide what shows.
+ */
 export function initCardEffects() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cards = document.querySelectorAll('.service-card, .service-row, .process-card, .campaign-card, .value-card, .work-card, .team-member, .signal-card, .info-block');
-  
-  cards.forEach(card => {
+  const abort = new AbortController();
+  const options = { signal: abort.signal, passive: true };
+
+  document.querySelectorAll(CARDS).forEach((card) => {
     if (card.dataset.cardEffectsManaged === "true") return;
     card.dataset.cardEffectsManaged = "true";
-    card.style.willChange = 'transform';
-    card.style.transformStyle = 'preserve-3d';
-    
-    // Add glare element
-    const glare = document.createElement('div');
-    glare.className = 'card-glare';
-    Object.assign(glare.style, {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      width: '100%',
-      height: '100%',
-      pointerEvents: 'none',
-      opacity: 0,
-      background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.2) 0%, transparent 50%)',
-      transition: 'opacity 0.3s ease',
-      zIndex: 2,
-      borderRadius: 'inherit' // match card border radius
-    });
-    card.style.position = card.style.position === 'static' ? 'relative' : card.style.position;
-    if (!card.querySelector(".card-glare")) {
-      card.appendChild(glare);
-    }
+    const glare = document.createElement("i");
+    glare.className = "card-glare";
+    glare.setAttribute("aria-hidden", "true");
+    card.append(glare);
 
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left; // x position within the element.
-      const y = e.clientY - rect.top;  // y position within the element.
-      
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      
-      const normalizedX = (x - centerX) / centerX; // -1 to 1
-      const normalizedY = (y - centerY) / centerY; // -1 to 1
-      
-      gsap.to(card, {
-        rotationX: -normalizedY * 8,
-        rotationY: normalizedX * 8,
-        transformPerspective: 800,
-        ease: 'power1.out',
-        duration: 0.5
-      });
-      
-      gsap.to(glare, {
-        opacity: 1,
-        background: `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.15) 0%, transparent 60%)`,
-        duration: 0.1
-      });
-    });
+    let box = null;
+    let lean = 0;
+    const at = { x: 0, y: 0 };
+    const paint = () => {
+      card.style.setProperty("--rx", at.x.toFixed(3));
+      card.style.setProperty("--ry", at.y.toFixed(3));
+      gsap.set(card, { rotationX: -at.y * lean, rotationY: at.x * lean, transformPerspective: 900 });
+    };
+    const follow = (x, y, duration, ease) => gsap.to(at, { x, y, duration, ease, overwrite: true, onUpdate: paint });
 
-    card.addEventListener('mouseleave', () => {
-      gsap.to(card, {
-        rotationX: 0,
-        rotationY: 0,
-        ease: 'power3.out',
-        duration: 0.8
-      });
-      
-      gsap.to(glare, {
-        opacity: 0,
-        duration: 0.5
-      });
-    });
+    card.addEventListener("pointerenter", () => {
+      box = card.getBoundingClientRect();
+      // A wide row barely tips; a small card may lean properly.
+      lean = gsap.utils.clamp(1.5, 10, 3400 / box.width);
+      card.classList.add("is-lit");
+    }, options);
+    card.addEventListener("pointermove", (event) => {
+      if (!box) return;
+      const top = box.top - (window.scrollY - (box.scroll ??= window.scrollY));
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - top) / box.height;
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      follow(gsap.utils.clamp(-1, 1, x * 2 - 1), gsap.utils.clamp(-1, 1, y * 2 - 1), 0.45, "power2.out");
+    }, options);
+    card.addEventListener("pointerleave", () => {
+      box = null;
+      card.classList.remove("is-lit");
+      follow(0, 0, 0.9, "elastic.out(1, 0.6)");
+    }, options);
+    trackDisposer(() => gsap.killTweensOf(at));
   });
+  trackDisposer(() => abort.abort());
 }

@@ -2,20 +2,24 @@ import gsap from "gsap";
 import { trackDisposer } from "./utils/animationRegistry.js";
 import { setOverlayScroller } from "./utils/dialog.js";
 import { initMobileNavigation } from "./components/MobileNavigation.js";
+import { initMobileGroups, initNavDropdowns } from "./components/NavDropdowns.js";
 import "../scss/main.scss";
+import "../scss/pages.scss";
 
 import { ThreeScene } from "./three/ThreeScene.js";
 import { SceneController } from "./core/SceneController.js";
 import { TransitionManager } from "./core/TransitionManager.js";
 import { Router } from "./core/Router.js";
+import { routes } from "./core/routes.js";
 import { ThemeManager } from "./core/ThemeManager.js";
 import { ThunderIntro } from "./core/ThunderIntro.js";
+import { DesignManager } from "./designs/DesignManager.js";
+import { DesignSwitcher } from "./designs/DesignSwitcher.js";
 import { CharacterNavigation } from "./components/CharacterNavigation.js";
 import { navigationNodes } from "./data/navigationData.js";
-import { FeedbackPage } from "./pages/FeedbackPage.js";
-import { ExperiencePage } from "./pages/ExperiencePage.js";
 import { initFeedback } from "./animations/FeedbackController.js";
-import { initVideoReveal } from "./animations/VideoRevealController.js";
+import { initSubPages } from "./animations/subPages.js";
+import { initScrollFilm } from "./animations/ScrollFilmController.js";
 import { CharacterNavigationManager } from "./core/CharacterNavigationManager.js";
 import { initWorkScroll } from "./animations/WorkScrollController.js";
 import { PlayfulDelights } from "./effects/PlayfulDelights.js";
@@ -23,13 +27,6 @@ import { PlayfulDelights } from "./effects/PlayfulDelights.js";
 import { Navbar } from "./components/Navbar.js";
 import { Footer } from "./components/Footer.js";
 
-import { HomePage } from "./pages/HomePage.js";
-import { AboutPage } from "./pages/AboutPage.js";
-import { ValuePage } from "./pages/ValuePage.js";
-import { WorkPage } from "./pages/WorkPage.js";
-import { TeamPage } from "./pages/TeamPage.js";
-import { CompanyPage } from "./pages/CompanyPage.js";
-import { ContactPage } from "./pages/ContactPage.js";
 
 // Existing animation systems — preserved
 import { initSmoothScroll } from "./animations/smoothScroll.js";
@@ -68,7 +65,8 @@ import { initNavbarStateManager } from "./animations/navbarStateManager.js";
 function initPageAnimations(sceneController, lenis) {
   initWorkScroll(lenis);
   initFeedback(sceneController?.threeScene?.navManager);
-  initVideoReveal();
+  initScrollFilm();
+  initSubPages();
   // Existing systems
   try {
     initScrollAnimations();
@@ -238,7 +236,7 @@ function initNavPill() {
   const navEl = activeLink.closest(".navbar__nav");
   if (!navEl) return;
   const navRect = navEl.getBoundingClientRect();
-  const linkRect = activeLink.getBoundingClientRect();
+  const linkRect = activeLink.parentElement.getBoundingClientRect();
 
   // Position pill under the active link instantly on first render
   gsap.set(pill, {
@@ -262,6 +260,8 @@ function bootstrap() {
   `;
 
   initMobileNavigation();
+  initNavDropdowns();
+  initMobileGroups();
   initNavbarStateManager();
   initCursorEffects();
 
@@ -274,6 +274,11 @@ function bootstrap() {
     window.__SCENE_CONTROLLER__ = sceneController;
   }
   new ThemeManager({ sceneController });
+  const designManager = new DesignManager();
+  designManager.attach({ threeScene, sceneController, lenis });
+  new DesignSwitcher(designManager);
+  const designReady = designManager.start();
+  if (typeof window !== "undefined") window.__DESIGNS__ = designManager;
 
   const transitionManager = new TransitionManager({ lenis, sceneController });
 
@@ -295,30 +300,9 @@ function bootstrap() {
   if (typeof window !== "undefined") window.__ROUTER__ = router;
 
   bindSectionNavigation(transitionManager);
+  window.addEventListener("openPage", (event) => router.navigateTo(event.detail.path));
 
-  router.register([
-    { path: navigationNodes.home.route, page: HomePage, scene: "home" },
-    { path: navigationNodes.about.route, page: AboutPage, scene: "about" },
-    { path: navigationNodes.value.route, page: ValuePage, scene: "value" },
-    {
-      path: navigationNodes.experience.route,
-      page: ExperiencePage,
-      scene: "experience",
-    },
-    {
-      path: navigationNodes.feedback.route,
-      page: FeedbackPage,
-      scene: "feedback",
-    },
-    { path: navigationNodes.work.route, page: WorkPage, scene: "work" },
-    { path: "/team", page: TeamPage, scene: "team" },
-    { path: "/company", page: CompanyPage, scene: "company" },
-    {
-      path: navigationNodes.contact.route,
-      page: ContactPage,
-      scene: "contact",
-    },
-  ]);
+  router.register(routes);
 
   threeScene?.worldScene?.setDestinationSelectHandler?.((nodeId) => {
     const route = navigationNodes[nodeId]?.route;
@@ -330,7 +314,17 @@ function bootstrap() {
 
   // Initialize Thunder Intro
   if (threeScene) {
-    new ThunderIntro({ threeScene, sceneController, lenis });
+    // The intro wears the saved design, so wait for it rather than flash blue.
+    designReady.finally(
+      () =>
+        new ThunderIntro({
+          threeScene,
+          sceneController,
+          lenis,
+          palette: designManager.theme?.intro,
+          designs: designManager,
+        }),
+    );
 
     // When intro completes: create CharacterNavigationManager and unlock navigation
     window.addEventListener(
@@ -349,26 +343,19 @@ function bootstrap() {
         // Link navManager into Router so clicks trigger character walking
         router.navManager = navManager;
 
-        // Activate the persistent 3D world (fade it in)
+        // The 3D map is ready but stays closed until the visitor opens it
         threeScene.worldScene?.activate?.();
         threeScene.container.style.pointerEvents = "auto";
 
-        router.enterWorldMode();
         navManager.unlock();
         const characterNavigation = new CharacterNavigation(navManager, router);
         threeScene.characterNavigation = characterNavigation;
         threeScene.attachCharacterView(characterNavigation.viewport);
         characterNavigation.bindWorldCharacter(threeScene);
-        // Root entry keeps START -> world. Explicit URLs restore their destination.
-        if (
-          window.location.pathname !== "/" ||
-          window.location.hash ||
-          window.history.state?.destination
-        ) {
-          router.navigateTo(window.location.pathname, false, {
-            history: false,
-          });
-        }
+        // START opens the page straight away; nobody has to click the guide first.
+        router.takeOff = (from) => designManager.takeOff(from);
+        router.leaveIntro();
+        router.navigateTo(window.location.pathname, true, { history: false });
         initNavPill();
         new PlayfulDelights({
           sceneController,
@@ -378,7 +365,7 @@ function bootstrap() {
       { once: true },
     );
   } else {
-    router.enterWorldMode();
+    router.leaveIntro();
     router.navigateTo(window.location.pathname, false, { history: false });
   }
 }

@@ -1,14 +1,13 @@
-// Content and tuning shared by the companion, feedback, and Home reveal.
+// Content and tuning shared by the companion and the feedback page.
 export const characterConfig = {
   arrivalFade: 0.8,
-  name: "Pip",
   travel: {
-    min: 1.35,
-    max: 5.6,
+    min: 1.1,
+    max: 2.8,
     turn: 0.3,
     settle: 0.35,
-    walkSpeed: 1.85,
-    runSpeed: 2.65,
+    walkSpeed: 2.2,
+    runSpeed: 3.6,
     runDistance: 5.8,
     runThreshold: 2.1,
     turnResponse: 12,
@@ -20,10 +19,11 @@ export const characterConfig = {
     tabletMax: 1024,
     mobileMax: 600,
   },
+  // The whole map at once, seen from slightly above.
   waiting: {
-    position: [0, -1.6, 0],
-    camera: [0, 1.2, 6.8],
-    lookAt: [0, -0.5, 0],
+    position: [0, -1.6, 0.9],
+    camera: [0, 2.9, 9.4],
+    lookAt: [0, -0.75, -0.9],
     rotation: 0,
   },
   poseBlend: 9,
@@ -34,14 +34,14 @@ export const characterConfig = {
 
 export const feedbackContent = {
   title: "How was your experience?",
-  description: "A little curiosity makes better work. Pip is listening.",
+  description: "Two taps is enough. Every answer gets read, and the honest ones are the most useful.",
   options: [
     {
       value: "loved",
       label: "Loved it",
       symbol: "♡",
       reaction: "celebrate",
-      reply: "That made Pip’s day.",
+      reply: "That made our day.",
     },
     {
       value: "good",
@@ -62,20 +62,7 @@ export const feedbackContent = {
       label: "Needs improvement",
       symbol: "✳",
       reaction: "curious",
-      reply: "Pip is all ears. What could feel better?",
+      reply: "All ears. What could feel better?",
     },
   ],
-};
-
-export const videoRevealConfig = {
-  // Centralized configuration for the FunTech-inspired scroll video reveal
-  src: "",
-  poster: "/assets/images/hero/hero-banner.jpg",
-  captions: "",
-  label: "IN MOTION",
-  title: "A closer look at the craft.",
-  tagline: "Scroll to pull the story into view.",
-  caption: "Featured Showcase · Creative Direction & Motion Design",
-  desktop: { rise: 240, rotation: -7, scale: 0.74 },
-  mobile: { rise: 120, rotation: -3.5, scale: 0.82 },
 };

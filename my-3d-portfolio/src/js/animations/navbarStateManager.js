@@ -16,7 +16,7 @@ export function initNavbarStateManager() {
     if (!navEl) return;
 
     const navRect = navEl.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
+    const linkRect = activeLink.parentElement.getBoundingClientRect();
 
     gsap.to(pill, {
       x: linkRect.left - navRect.left,
@@ -35,6 +35,9 @@ export function initNavbarStateManager() {
     document.body.classList.remove("is-navigating");
     setTimeout(movePillToActiveLink, 30);
   });
+
+  // Each design has its own typeface, so the links change width.
+  window.addEventListener("designChanged", movePillToActiveLink);
 
   setTimeout(movePillToActiveLink, 300);
   onViewportChange(movePillToActiveLink);

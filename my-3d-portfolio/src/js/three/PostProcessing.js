@@ -164,6 +164,10 @@ export function createPostProcessing(renderer, scene, camera, width, height) {
     chromaticPass,
     filmGrainPass,
     jellyFocusPass,
+    bloomCeiling: Infinity,
+    setVignette(intensity = 0.35) {
+      filmGrainPass.uniforms.uVignetteIntensity.value = intensity;
+    },
     setJellyFocus(x, y, radius, blur) {
       if (
         !Number.isFinite(x) ||
@@ -206,6 +210,10 @@ export function createPostProcessing(renderer, scene, camera, width, height) {
     update(elapsed) {
       chromaticPass.uniforms.uTime.value = elapsed;
       filmGrainPass.uniforms.uTime.value = elapsed;
+      // Five blur mips are far too expensive to run at zero strength.
+      if (bloomPass.strength > this.bloomCeiling)
+        bloomPass.strength = this.bloomCeiling;
+      bloomPass.enabled = bloomPass.strength > 0.001;
     },
 
     /**

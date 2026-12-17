@@ -1,0 +1,110 @@
+// Agni Phoenix: furnace dark, centred stage, big soft shapes lit from below.
+:root[data-design="phoenix"] {
+  --page-bg: #14050a;
+  --surface: rgb(70 14 18 / 0.62);
+  --surface-strong: rgb(104 22 22 / 0.75);
+  --ink: #fff3e2;
+  --muted: #dcb1a0;
+  --line: rgb(255 122 40 / 0.26);
+  --cyan: #ff8a2b;
+  --cyan-rgb: 255 138 43;
+  --rose: #ffc23a;
+  --lime: #ffc23a;
+  --purple: #c40d3c;
+  --on-accent: #230703;
+  --radius: 26px;
+  --display: "Unbounded", "Arial Black", sans-serif;
+  --display-weight: 800;
+  --display-track: -0.045em;
+  --display-lead: 1.04;
+  --body: "Sora", "Segoe UI", sans-serif;
+  --sub-size: clamp(2.3rem, 4.2vw, 4.2rem);
+  --hero-size: clamp(1.9rem, 3.6vw, 4.2rem);
+
+  .navbar__inner { border-radius: 999px; padding-inline: 24px 8px; }
+  .navbar__logo { font-size: 0.95rem; letter-spacing: -0.03em; }
+  .navbar__link { font-size: 0.8rem; letter-spacing: 0; font-weight: 600; }
+  .navbar__active-pill { border-radius: 999px; }
+
+  // Bird centre stage, copy on the stage floor.
+  .destination-hero + .destination-introduction {
+    align-items: end;
+    padding-bottom: 48px;
+    text-align: center;
+    .hero__kicker { margin: 0 auto 8px; color: var(--ink); }
+    .hero__title { max-width: none; margin-inline: auto; br { display: none; } .split-line { display: inline-block !important; text-align: center !important; } .split-line + .split-line { margin-left: 0.26em; } }
+    .hero__tagline { margin: 14px auto 0; max-width: 44em; }
+    .hero__actions { justify-content: center; margin-top: 22px; }
+  }
+  .design-hint { bottom: 14px; }
+
+  .section-label { font-size: 0.95rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  :is(.work-section__header, .canva-section__header, .case-section__header, .process-section__header, .results-section__header, .testimonials-section__header) h2 { font-size: clamp(2rem, 5.6vw, 5rem); }
+  .btn { border-radius: 999px; }
+
+  .stat-card, .case-block, .testimonial-card, .credential-card, .capability-card {
+    background: radial-gradient(120% 70% at 50% 112%, rgb(255 90 15 / 0.42), transparent 70%), var(--surface);
+  }
+  .services-list { border: 0; gap: 10px; }
+  .service-row { padding: 18px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); &:hover { background: var(--surface-strong); border-color: var(--cyan); } }
+  .service-row__title { font-size: clamp(1rem, 1.9vw, 1.45rem); letter-spacing: -0.03em; text-transform: none; line-height: 1.2; }
+  .service-row__image-wrap { border-radius: 16px; }
+  .stat-card__value { font-size: clamp(1.8rem, 2.7vw, 2.4rem); color: var(--rose); letter-spacing: -0.06em; }
+  .stat-card__label { letter-spacing: 0; text-transform: none; }
+
+  // Project: a poster, artwork edge to edge, the words burnt into its foot.
+  .work-grid { @media (min-width: 960px) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; .project-card { grid-column: auto !important; } } }
+  .work-card.project-card {
+    --ink: #fff3e2;
+    --muted: #f0cdbb;
+    justify-content: flex-end;
+    min-height: clamp(500px, 45vw, 620px);
+    border: 0;
+    border-radius: 30px;
+    background: #1a0508 !important;
+    .project-art__corners { display: none; }
+    .work-card__image { position: absolute; inset: 0; height: 100%; border-radius: 30px; &::after { position: absolute; z-index: 2; inset: 0; background: linear-gradient(0deg, #1a0508 30%, rgb(40 6 4 / 0.9) 46%, rgb(255 90 15 / 0.28) 62%, transparent 76%); content: ""; } }
+    .project-art > img { height: 66%; margin-top: -26px; padding: 0 2%; }
+    .work-card__body { z-index: 3; flex: none; padding: 26px; }
+    .work-card__meta-row { justify-content: flex-start; margin-bottom: 12px; }
+    .work-card__cat-badge { padding: 0; background: none !important; color: #ffc23a !important; font-size: 0.9rem; }
+    .work-card__title { font-size: clamp(1.4rem, 1.9vw, 1.75rem); letter-spacing: -0.045em; line-height: 1.15; }
+    .work-card__tag { border: 0; background: rgb(255 138 43 / 0.2); color: #ffe2c4; font-weight: 400; }
+    .work-card__no { top: 22px; right: 24px; color: #1a0508; font-size: 2.6rem; letter-spacing: -0.06em; opacity: 1; }
+  }
+  .stack-carousel__card.project-card { min-height: 430px; .work-card__body { padding: 20px; } .work-card__tags { display: none; } }
+  .stack-carousel__title { font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: -0.045em; line-height: 1.1; }
+  .cta-section > .container { border-radius: 44px; }
+  .cta-section__title { letter-spacing: -0.06em; font-size: clamp(2.2rem, 7.4vw, 7rem); }
+}
+
+:root[data-design="phoenix"][data-theme="light"] {
+  --page-bg: #fff0e6;
+  --surface: rgb(255 255 255 / 0.78);
+  --surface-strong: #fff;
+  --ink: #3a0d0a;
+  --muted: #7c4538;
+  --line: rgb(184 52 8 / 0.24);
+  --cyan: #bf3606;
+  --cyan-rgb: 191 54 6;
+  --rose: #a3203c;
+  --lime: #a3203c;
+  --on-accent: #fff6ee;
+}
+
+@media (max-width: 700px) {
+  :root[data-design="phoenix"] {
+    --hero-size: clamp(1.9rem, 9.6vw, 3.2rem);
+    .destination-hero + .destination-introduction { padding-bottom: 92px; .hero__title br { display: inline; } .hero__title .split-line { display: block !important; margin-left: 0 !important; } }
+  }
+}
+
+@media (min-width: 901px) {
+  :root[data-design="phoenix"] .flight-path {
+    &:nth-child(1) { left: 22%; top: 20%; }
+    &:nth-child(2) { left: 15%; top: 36%; }
+    &:nth-child(3) { left: 23%; top: 52%; }
+    &:nth-child(4) { left: 77%; top: 20%; }
+    &:nth-child(5) { left: 84%; top: 36%; }
+  }
+}

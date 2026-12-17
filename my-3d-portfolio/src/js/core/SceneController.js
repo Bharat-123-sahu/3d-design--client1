@@ -106,8 +106,11 @@ export class SceneController {
         this.threeScene.liquidBlob.configure(destination.ball, state);
         // The orb supplies its own shader glow. Global bloom would wash its
         // dark surface with the white page background when switching themes.
-        this.threeScene.postProcessing.setBloomStrength(0);
-        const color = new THREE.Color(destination.ball.atmosphere);
+        this.threeScene.postProcessing.setBloomStrength(this.threeScene.ballBloom);
+        // Daylight keeps a pale room, only tinted by the orb; the text is dark there.
+        const color = this.threeScene.theme === "light"
+          ? new THREE.Color("#dfeaff").lerp(new THREE.Color(destination.ball.colorA), 0.08)
+          : new THREE.Color(destination.ball.atmosphere);
         gsap.to(
           this.threeScene.liquidBackground.material.uniforms.uColorB.value,
           {
@@ -151,6 +154,8 @@ export class SceneController {
     if (state === "waiting") {
       this.threeScene.liquidBlob?.hide();
       this._showOnly(null);
+      // The map's white models would flare under bloom.
+      this.threeScene.postProcessing?.setBloomStrength?.(0);
       return;
     }
     // Existing non-character routes and in-page section states remain supported.
@@ -174,6 +179,7 @@ export class SceneController {
   }
 
   prepareTransition() {
+    if (!this.threeScene) return;
     this.threeScene.particles?.scatter?.();
     this.threeScene.postProcessing?.setChromaticOffset?.(0.008);
 
@@ -189,6 +195,7 @@ export class SceneController {
       return;
     }
 
+    if (activeKey) this.threeScene.ensureEffect(activeKey);
     const resolvedKey = effects[activeKey] ? activeKey : null;
     if (this.activeEffect === resolvedKey) return;
     this.activeEffect = resolvedKey;
